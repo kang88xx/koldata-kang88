@@ -4,7 +4,7 @@
 data/kols.csv 에 등록된 공개 채널의 미리보기 페이지(t.me/s/<채널>)를 읽어
   - data/posts/<날짜>.csv   게시글별 기록 (조회수는 다시 읽을 때마다 최신값으로 갱신)
   - data/subscribers.csv    날짜별 구독자 수
-  - data/coverage.csv       채널별로 빠짐없이 읽기 시작한 날짜 (이 날짜부터 집계에 쓴다)
+  - data/coverage.csv       채널별로 빠짐없이 읽기 시작한 날짜와 마지막으로 수집에 성공한 시각
   - public/data/summary.json  사이트가 읽는 일별 집계
   - public/photos/<채널>.jpg   채널 프로필 이미지
 를 만든다. 표준 라이브러리만 쓴다. 날짜는 모두 한국 시간(KST) 기준.
@@ -222,6 +222,9 @@ class PostStore:
 
     def put(self, channel, post):
         date = post['ts'].date().isoformat()
+        old = self.day(date).get((channel, post['id']))
+        if post['views'] is None and old and old['views'] not in ('', None):
+            post = dict(post, views=int(old['views']))
         self.day(date)[(channel, post['id'])] = {
             'channel': channel,
             'post_id': post['id'],
@@ -284,7 +287,9 @@ def main():
             if post_id > known_max.get(channel, 0):
                 known_max[channel] = post_id
     subs = {(r['date'], r['channel']): r for r in read_csv(SUBS_CSV)}
-    coverage = {r['channel']: r['complete_from'] for r in read_csv(COVERAGE_CSV)}
+    coverage_rows = read_csv(COVERAGE_CSV)
+    coverage = {r['channel']: r['complete_from'] for r in coverage_rows}
+    collected_at = {r['channel']: r['collected_at'] for r in coverage_rows if r.get('collected_at')}
     cutoff = midnight - dt.timedelta(days=LOOKBACK_DAYS)
 
     entries, jobs = [], []
@@ -323,6 +328,7 @@ def main():
                 first = store.first_date(channel)
                 coverage[channel] = ((dt.date.fromisoformat(first) + dt.timedelta(days=1)).isoformat()
                                      if first else next_day)
+            collected_at[channel] = now.isoformat(timespec='seconds')
             for post in result['posts']:
                 store.put(channel, post)
             info = result['info']
@@ -341,8 +347,9 @@ def main():
         sys.exit('모든 채널 수집에 실패했습니다. 기존 데이터는 그대로 둡니다.')
 
     store.save()
-    write_csv(COVERAGE_CSV, ['channel', 'complete_from'],
-              [{'channel': ch, 'complete_from': coverage[ch]} for ch in sorted(coverage)])
+    write_csv(COVERAGE_CSV, ['channel', 'complete_from', 'collected_at'],
+              [{'channel': ch, 'complete_from': coverage[ch],
+                'collected_at': collected_at.get(ch, '')} for ch in sorted(coverage)])
     sub_rows = sorted(subs.values(), key=lambda r: (r['date'], r['channel']))
     write_csv(SUBS_CSV, SUBS_FIELDS, sub_rows)
     latest_subs = {}
@@ -362,12 +369,14 @@ def main():
         days_out, hours, hour_days = [], [0] * 24, 0
         per_day = by_channel.get(channel, {})
         first_full = coverage.get(channel)
-        if first_full:
+        # 마지막으로 수집에 성공한 날까지만 내보낸다. 그날은 하루가 끝나기 전에 읽은 것이라 '집계 중'
+        last_ok = collected_at.get(channel, '')[:10]
+        if first_full and last_ok:
             for date in dates:
-                if date < first_full:
+                if date < first_full or date > last_ok:
                     continue
                 day = aggregate(per_day.get(date, []))
-                if date != today.isoformat():
+                if date != last_ok:
                     hour_days += 1
                     for row in per_day.get(date, []):
                         hours[int(row['posted_at'][11:13])] += 1
@@ -378,7 +387,7 @@ def main():
                     'views': day['views'],
                     'avg_views': round(day['views'] / day['viewed']) if day['viewed'] else None,
                     'reactions': day['reactions'],
-                    'partial': date == today.isoformat(),
+                    'partial': date == last_ok,
                 })
         twitter = (kol.get('twitter') or '').strip().lstrip('@')
         if not TWITTER_RE.match(twitter):

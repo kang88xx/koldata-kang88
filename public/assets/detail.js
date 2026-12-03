@@ -90,7 +90,7 @@
     return box;
   }
 
-  function open(kol, data, fromNode) {
+  function open(kol, data, fromNode, viaHistory) {
     opener = fromNode || null;
     var p = K.pick(kol, data.confirmed_date);
     var cur = p.cur, prev = p.prev;
@@ -98,7 +98,8 @@
     document.getElementById('d-name').textContent = kol.name;
     var photo = document.getElementById('d-photo');
     photo.hidden = !kol.photo;
-    if (kol.photo) photo.src = kol.photo; else photo.removeAttribute('src');
+    photo.removeAttribute('src');
+    if (kol.photo) photo.src = kol.photo;
 
     var links = document.getElementById('d-links');
     links.replaceChildren(link('텔레그램 채널', kol.channel_url));
@@ -165,15 +166,28 @@
       }));
     }
 
-    history.replaceState(null, '', '#' + encodeURIComponent(kol.channel));
+    /* 열 때 방문 기록을 하나 쌓아 두어, 뒤로 가기를 누르면 팝업만 닫히게 한다 */
+    var url = '#' + encodeURIComponent(kol.channel);
+    if (dlg.open || viaHistory) history.replaceState({ detail: true }, '', url);
+    else history.pushState({ detail: true }, '', url);
     if (!dlg.open) dlg.showModal();
     dlg.scrollTop = 0;
   }
 
+  var closedByBack = false;
   dlg.addEventListener('close', function () {
-    history.replaceState(null, '', location.pathname + location.search);
+    if (!closedByBack && history.state && history.state.detail) history.back();
+    closedByBack = false;
     if (opener && document.contains(opener)) opener.focus();
     opener = null;
+  });
+  window.addEventListener('popstate', function () {
+    if (dlg.open) {
+      closedByBack = true;
+      dlg.close();
+    } else if (K.onHistoryOpen) {
+      K.onHistoryOpen();
+    }
   });
   /* 바깥 어두운 부분을 누르면 닫는다 */
   dlg.addEventListener('click', function (e) {

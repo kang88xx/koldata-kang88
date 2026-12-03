@@ -118,11 +118,26 @@
     searchBox.addEventListener('input', render);
     render();
 
-    /* 주소 끝에 #채널 이 붙어 있으면 그 채널의 상세를 바로 연다 */
-    var wanted = decodeURIComponent(location.hash.slice(1)).toLowerCase();
-    if (wanted) {
-      var hit = data.kols.filter(function (k) { return k.channel.toLowerCase() === wanted; })[0];
-      if (hit) K.openDetail(hit, data, null);
+    /* 주소 끝에 #채널 이 붙어 있으면 그 채널의 상세를 연다 */
+    function fromHash() {
+      var wanted;
+      try {
+        wanted = decodeURIComponent(location.hash.slice(1)).toLowerCase();
+      } catch (e) {
+        return null;
+      }
+      if (!wanted) return null;
+      return data.kols.filter(function (k) { return k.channel.toLowerCase() === wanted; })[0] || null;
+    }
+    /* 앞으로 가기로 상세 주소에 돌아왔을 때 */
+    K.onHistoryOpen = function () {
+      var kol = fromHash();
+      if (kol) K.openDetail(kol, data, null, true);
+    };
+    var first = fromHash();
+    if (first) {
+      history.replaceState(null, '', location.pathname + location.search);
+      K.openDetail(first, data, null);
     }
   }).catch(function () {
     document.getElementById('status').textContent = '불러오기 실패';

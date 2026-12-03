@@ -11,7 +11,7 @@
 | `collector/collect.py` | 수집기. 공개 미리보기 페이지(`t.me/s/<채널>`)를 읽습니다. |
 | `data/posts/<날짜>.csv` | 게시글별 기록(날짜별 파일). 조회수는 다시 읽을 때마다 최신값으로 바뀝니다. |
 | `data/subscribers.csv` | 날짜별 구독자 수. |
-| `data/coverage.csv` | 채널별로 빠짐없이 읽기 시작한 날짜. 이 날짜부터 집계에 씁니다. |
+| `data/coverage.csv` | 채널별로 빠짐없이 읽기 시작한 날짜와 마지막 수집 성공 시각. 그 사이 날짜만 집계에 씁니다. |
 | `public/` | 사이트 파일. `public/data/summary.json` 이 화면에 쓰이는 일별 집계입니다. |
 | `.github/workflows/collect.yml` | 자동 수집 일정. |
 

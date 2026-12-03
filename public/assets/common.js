@@ -47,7 +47,7 @@
   /* 확정일과 그 전날의 집계를 꺼낸다 */
   function pick(kol, confirmedDate) {
     var byDate = {};
-    (kol.days || []).forEach(function (d) { byDate[d.date] = d; });
+    (kol.days || []).forEach(function (d) { if (!d.partial) byDate[d.date] = d; });
     return { cur: byDate[confirmedDate] || null, prev: byDate[prevDate(confirmedDate)] || null };
   }
 
