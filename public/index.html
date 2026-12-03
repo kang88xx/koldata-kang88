@@ -42,7 +42,7 @@
 </div>
 <div class="grid" id="kol-grid" aria-live="polite"></div>
 <p class="message" id="message" hidden></p>
-<p class="note">순위는 선택한 기준으로 매깁니다. 증감은 전일 대비이며 ▲ 빨강은 증가, ▼ 파랑은 감소입니다. 조회수는 수집 시점까지의 누적이라 최근 날짜는 다음 수집에서 더 오를 수 있습니다. 그룹방은 아직 수집 전이며, 참여 인원은 그날 한 번이라도 글을 쓴 사람 수입니다. X 아이콘은 트위터 계정으로 연결되고, 계정이 확인되지 않은 KOL은 점선으로 표시됩니다.</p>
+<p class="note">칸을 누르면 그 채널의 상세 실적이 열립니다. 순위는 선택한 기준으로 매깁니다. 증감은 전일 대비이며 ▲ 빨강은 증가, ▼ 파랑은 감소입니다. 조회수는 수집 시점까지의 누적이라 최근 날짜는 다음 수집에서 더 오를 수 있습니다. 그룹방은 주소가 확인된 곳만 링크로 연결되고 대화 수는 아직 수집 전이며, 참여 인원은 그날 한 번이라도 글을 쓴 사람 수입니다. X 아이콘은 트위터 계정으로 연결되고, 계정이 확인되지 않은 KOL은 점선으로 표시됩니다.</p>
 </main>
 
 <template id="tpl-card">
@@ -51,8 +51,7 @@
 <div class="rank" data-f="rank"></div>
 <img class="photo" data-f="photo" alt="" width="32" height="32" loading="lazy">
 <div class="photo photo-none" data-f="initial" aria-hidden="true"></div>
-<a class="name" data-f="name" target="_blank" rel="noopener"></a>
-<a class="detail" data-f="detail">상세</a>
+<button type="button" class="name" data-f="name"></button>
 <a class="x" data-f="x" target="_blank" rel="noopener">
 <span class="x-box x-on"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M4 3l16 18"></path><path d="M20 3L4 21"></path></svg></span>
 </a>
@@ -67,13 +66,50 @@
 <div class="metric"><div class="label">평균 조회수</div><div class="value" data-f="avg"></div><div class="delta" data-f="avgDelta"></div></div>
 </div>
 <div class="group">
-<div><b class="group-title">그룹방</b> · <span data-f="group"></span></div>
+<div><a class="group-link" data-f="groupLink" target="_blank" rel="noopener">그룹방</a><b class="group-title" data-f="groupTitle">그룹방</b> · <span data-f="group"></span></div>
 <div>대화 수 <b>—</b> · 참여 인원 <b>—</b></div>
 </div>
 </article>
 </template>
 
+<dialog class="detail" id="detail" aria-labelledby="d-name">
+<div class="d-head">
+<img class="photo photo-lg" id="d-photo" alt="" width="48" height="48">
+<div class="heading">
+<h2 id="d-name"></h2>
+<div class="sub" id="d-links"></div>
+</div>
+<button type="button" class="d-close" id="d-close" aria-label="닫기" autofocus>
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 5l14 14"></path><path d="M19 5L5 19"></path></svg>
+</button>
+</div>
+<div class="d-body">
+<p class="card-error" id="d-error" hidden></p>
+<p class="message" id="d-empty" hidden>아직 수집된 실적이 없습니다.</p>
+<div class="d-data" id="d-data">
+<div class="d-label" id="d-day"></div>
+<div class="tiles" id="d-tiles"></div>
+<div class="charts">
+<figure class="chart" id="c-posts"></figure>
+<figure class="chart" id="c-avg"></figure>
+<figure class="chart chart-wide" id="c-hours"></figure>
+</div>
+<div class="table-wrap">
+<table class="daily">
+<caption>일별 실적</caption>
+<thead>
+<tr><th scope="col">날짜</th><th scope="col">게시 수</th><th scope="col">전달 글</th><th scope="col">총 조회수</th><th scope="col">평균 조회수</th><th scope="col">반응</th></tr>
+</thead>
+<tbody id="d-rows"></tbody>
+</table>
+</div>
+<p class="note">날짜와 시간은 한국 시간 기준입니다. 전달 글은 다른 채널의 글을 전달한 게시글 수, 반응은 글에 달린 이모지 반응 수의 합입니다. 그래프에는 집계가 끝난 날만 들어갑니다.</p>
+</div>
+</div>
+</dialog>
+
 <script src="assets/common.js"></script>
+<script src="assets/detail.js"></script>
 <script src="assets/main.js"></script>
 </body>
 </html>

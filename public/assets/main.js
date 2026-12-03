@@ -28,30 +28,6 @@
     return sorted;
   }
 
-  function setDelta(node, cur, prev, asPercent) {
-    node.className = 'delta';
-    node.removeAttribute('aria-label');
-    if (cur === null || cur === undefined || prev === null || prev === undefined) {
-      node.textContent = '';
-      return;
-    }
-    var diff = cur - prev;
-    var size;
-    if (asPercent) {
-      if (prev === 0) { node.textContent = ''; return; }
-      size = Math.abs(diff / prev * 100).toFixed(1) + '%';
-    } else {
-      size = K.num(Math.abs(diff));
-    }
-    if (diff === 0) {
-      node.textContent = '변동 없음';
-      return;
-    }
-    node.textContent = (diff > 0 ? '▲ ' : '▼ ') + size;
-    node.classList.add(diff > 0 ? 'up' : 'down');
-    node.setAttribute('aria-label', '전일 대비 ' + size + (diff > 0 ? ' 증가' : ' 감소'));
-  }
-
   function card(row) {
     var kol = row.kol, cur = row.cur, prev = row.prev;
     var node = tpl.content.firstElementChild.cloneNode(true);
@@ -70,10 +46,8 @@
     }
 
     f.name.textContent = kol.name;
-    f.name.href = kol.channel_url;
-    f.name.title = kol.name + ' 텔레그램 채널 열기';
-    f.detail.href = 'kol.html?c=' + encodeURIComponent(kol.channel);
-    f.detail.setAttribute('aria-label', kol.name + ' 상세');
+    f.name.title = kol.name;
+    f.name.setAttribute('aria-label', kol.name + ' 상세 실적 열기');
 
     if (kol.twitter_url) {
       f.x.href = kol.twitter_url;
@@ -87,18 +61,26 @@
     f.posts.textContent = cur ? K.num(cur.posts) : '—';
     f.views.textContent = cur ? K.num(cur.views) : '—';
     f.avg.textContent = cur ? K.num(cur.avg_views) : '—';
-    setDelta(f.postsDelta, cur && cur.posts, prev && prev.posts, false);
-    setDelta(f.viewsDelta, cur && cur.views, prev && prev.views, true);
-    setDelta(f.avgDelta, cur && cur.avg_views, prev && prev.avg_views, true);
+    K.setDelta(f.postsDelta, cur && cur.posts, prev && prev.posts, false);
+    K.setDelta(f.viewsDelta, cur && cur.views, prev && prev.views, true);
+    K.setDelta(f.avgDelta, cur && cur.avg_views, prev && prev.avg_views, true);
 
+    if (kol.group_url) {
+      f.groupLink.href = kol.group_url;
+      f.groupLink.setAttribute('aria-label', kol.name + ' 그룹방 열기');
+      f.groupTitle.remove();
+    } else {
+      f.groupLink.remove();
+    }
     f.group.textContent = kol.group_status || '미확인';
 
-    if (kol.error) {
-      var warn = document.createElement('div');
-      warn.className = 'card-error';
-      warn.textContent = '수집 문제: ' + kol.error;
-      node.appendChild(warn);
-    }
+    if (kol.error) node.appendChild(K.el('div', 'card-error', '수집 문제: ' + kol.error));
+
+    /* 칸 어디를 눌러도 상세가 열린다. 칸 안의 링크(X, 그룹방)는 제 갈 길로 간다 */
+    node.addEventListener('click', function (e) {
+      if (e.target.closest('a')) return;
+      K.openDetail(kol, state.data, f.name);
+    });
     return node;
   }
 
@@ -129,11 +111,19 @@
     });
     document.getElementById('status').textContent = K.statusText(data);
     var collected = data.kols.filter(function (k) { return (k.days || []).length > 0; }).length;
+    var groups = data.kols.filter(function (k) { return k.group_url; }).length;
     document.getElementById('counts').textContent =
-      '등록 KOL ' + data.kols.length + ' · 채널 수집 ' + collected + ' · 그룹방 수집 0';
+      '등록 KOL ' + data.kols.length + ' · 채널 수집 ' + collected + ' · 그룹방 확인 ' + groups;
     sortSel.addEventListener('change', render);
     searchBox.addEventListener('input', render);
     render();
+
+    /* 주소 끝에 #채널 이 붙어 있으면 그 채널의 상세를 바로 연다 */
+    var wanted = decodeURIComponent(location.hash.slice(1)).toLowerCase();
+    if (wanted) {
+      var hit = data.kols.filter(function (k) { return k.channel.toLowerCase() === wanted; })[0];
+      if (hit) K.openDetail(hit, data, null);
+    }
   }).catch(function () {
     document.getElementById('status').textContent = '불러오기 실패';
     message.textContent = '데이터를 불러오지 못했습니다. 잠시 뒤 새로 고침해 주세요.';

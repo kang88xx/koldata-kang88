@@ -9,8 +9,9 @@
 | --- | --- |
 | `data/kols.csv` | 수집할 KOL 목록. 여기에 줄을 추가하면 다음 수집부터 반영됩니다. |
 | `collector/collect.py` | 수집기. 공개 미리보기 페이지(`t.me/s/<채널>`)를 읽습니다. |
-| `data/posts.csv` | 게시글별 누적 기록. 조회수는 다시 읽을 때마다 최신값으로 바뀝니다. |
+| `data/posts/<날짜>.csv` | 게시글별 기록(날짜별 파일). 조회수는 다시 읽을 때마다 최신값으로 바뀝니다. |
 | `data/subscribers.csv` | 날짜별 구독자 수. |
+| `data/coverage.csv` | 채널별로 빠짐없이 읽기 시작한 날짜. 이 날짜부터 집계에 씁니다. |
 | `public/` | 사이트 파일. `public/data/summary.json` 이 화면에 쓰이는 일별 집계입니다. |
 | `.github/workflows/collect.yml` | 자동 수집 일정. |
 
@@ -19,8 +20,8 @@
 `data/kols.csv` 에 한 줄을 추가합니다.
 
 ```
-kol,channel,twitter,group_status,group_note
-이름,채널주소(@ 없이),트위터계정(@ 없이, 없으면 비움),그룹방 상태,메모
+kol,channel,twitter,group_status,group_url,group_note
+이름,채널주소(@ 없이),트위터계정(@ 없이, 없으면 비움),그룹방 상태,그룹방 주소(확인되면),메모
 ```
 
 ## 수집
@@ -34,3 +35,4 @@ kol,channel,twitter,group_status,group_note
 - 조회수는 수집 시점까지의 누적값입니다. 최근 4일은 수집할 때마다 다시 읽어 갱신합니다.
 - 구독자 수는 공개 페이지가 `48.5K` 처럼 줄여서 보여 주는 값이라 백 단위까지만 정확합니다.
 - 공개 미리보기가 꺼진 채널과 그룹방은 이 방식으로 수집되지 않습니다. 그룹방은 수집 계정이 준비되면 추가합니다.
+- 그룹방 주소가 확인되면 `group_url` 에 적습니다. 사이트의 "그룹방" 글자가 그 주소로 가는 링크가 됩니다.
