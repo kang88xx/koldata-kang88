@@ -90,16 +90,54 @@
     return box;
   }
 
-  function open(kol, data, fromNode, viaHistory) {
-    opener = fromNode || null;
-    var p = K.pick(kol, data.confirmed_date);
-    var cur = p.cur, prev = p.prev;
+  /* 그래프와 표에 쓰는 구간들. 일·주·월은 하루씩, 3개월은 7일씩 묶는다.
+     빠짐없이 수집된 구간만 넣는다 */
+  function buckets(kol, endIso, p) {
+    var size = p.key === 'quarter' ? 7 : 1;
+    var count = p.key === 'day' ? 14 : p.days / size;
+    var list = [];
+    for (var i = count - 1; i >= 0; i--) {
+      var end = K.addDays(endIso, -i * size);
+      var sum = K.total(kol, end, size);
+      if (sum && sum.full) {
+        list.push({
+          name: K.rangeText(end, size),
+          tick: K.shortDate(K.addDays(end, -(size - 1))),
+          sum: sum
+        });
+      }
+    }
+    return list;
+  }
+
+  function row(label, sum, tag) {
+    var tr = el('tr', tag ? 'partial' : '');
+    var head = el('th', '', label);
+    head.scope = 'row';
+    if (tag) head.appendChild(el('span', 'tag', tag));
+    tr.appendChild(head);
+    [sum.posts, sum.forwarded, sum.views, sum.avg_views, sum.reactions].forEach(function (v) {
+      tr.appendChild(el('td', '', K.num(v)));
+    });
+    return tr;
+  }
+
+  var shown = null;
+
+  /* 팝업 안을 지금 고른 기간으로 채운다 */
+  function fill(kol, data) {
+    var p = K.period();
+    var picked = K.pick(kol, data.confirmed_date, p);
+    var cur = picked.cur, prev = picked.prev;
 
     document.getElementById('d-name').textContent = kol.name;
     var photo = document.getElementById('d-photo');
     photo.hidden = !kol.photo;
-    photo.removeAttribute('src');
-    if (kol.photo) photo.src = kol.photo;
+    var src = kol.photo || '';
+    if (photo.getAttribute('src') !== src) {
+      photo.removeAttribute('src');
+      if (src) photo.src = src;
+    }
 
     var links = document.getElementById('d-links');
     links.replaceChildren(link('텔레그램 채널', kol.channel_url));
@@ -111,60 +149,66 @@
     error.hidden = !kol.error;
     error.textContent = kol.error ? '수집 문제: ' + kol.error : '';
 
-    var days = kol.days || [];
-    var hasData = days.length > 0;
+    var hasData = !!(kol.series || kol.partial);
     document.getElementById('d-empty').hidden = hasData;
     document.getElementById('d-data').hidden = !hasData;
-    if (hasData) {
-      document.getElementById('d-day').textContent = K.longDate(data.confirmed_date) + ' 실적';
-      document.getElementById('d-tiles').replaceChildren(
-        tile('구독자', kol.subscribers),
-        tile('게시 수', cur && cur.posts, cur && cur.posts, prev && prev.posts, false),
-        tile('총 조회수', cur && cur.views, cur && cur.views, prev && prev.views, true),
-        tile('평균 조회수', cur && cur.avg_views, cur && cur.avg_views, prev && prev.avg_views, true),
-        tile('전달 글', cur && cur.forwarded),
-        tile('반응', cur && cur.reactions)
-      );
+    if (!hasData) return;
 
-      /* 그래프에는 집계가 끝난 날만 넣는다 */
-      var full = days.filter(function (d) { return !d.partial; });
-      var step = Math.ceil(full.length / 7);
-      var last = full.length - 1;
-      function dayItems(key) {
-        return full.map(function (d, i) {
-          return {
-            name: K.longDate(d.date),
-            tick: (last - i) % step === 0 ? K.shortDate(d.date) : '',
-            value: d[key]
-          };
-        });
-      }
-      var range = full.length ? ' 최근 ' + full.length + '일' : '';
-      barChart(document.getElementById('c-posts'), '일별 게시 수', range, dayItems('posts'), last);
-      barChart(document.getElementById('c-avg'), '일별 평균 조회수', range, dayItems('avg_views'), last);
+    var label = K.rangeText(data.confirmed_date, p.days) + ' 실적';
+    if (!cur) label += ' · 이 기간에 수집된 날이 없습니다';
+    else if (!cur.full) label += ' · 수집된 ' + cur.covered + '일 기준';
+    document.getElementById('d-day').textContent = label;
+    document.getElementById('d-tiles').replaceChildren(
+      tile('구독자', kol.subscribers),
+      tile('게시 수', cur && cur.posts, cur && cur.posts, prev && prev.posts, false),
+      tile('총 조회수', cur && cur.views, cur && cur.views, prev && prev.views, true),
+      tile('평균 조회수', cur && cur.avg_views, cur && cur.avg_views, prev && prev.avg_views, true),
+      tile('전달 글', cur && cur.forwarded),
+      tile('반응', cur && cur.reactions)
+    );
 
-      var hours = kol.hours || [];
-      var peak = 0;
-      hours.forEach(function (v, i) { if (v > hours[peak]) peak = i; });
-      barChart(document.getElementById('c-hours'), '시간대별 게시 수',
-        ' 최근 ' + (kol.hour_days || 0) + '일 합계',
-        hours.map(function (v, h) {
-          return { name: h + '시', tick: h % 3 === 0 ? h + '시' : '', value: v };
-        }), peak);
-
-      var rows = document.getElementById('d-rows');
-      rows.replaceChildren.apply(rows, days.slice().reverse().map(function (d) {
-        var tr = el('tr', d.partial ? 'partial' : '');
-        var head = el('th', '', K.longDate(d.date));
-        head.scope = 'row';
-        if (d.partial) head.appendChild(el('span', 'tag', '집계 중'));
-        tr.appendChild(head);
-        [d.posts, d.forwarded, d.views, d.avg_views, d.reactions].forEach(function (v) {
-          tr.appendChild(el('td', '', K.num(v)));
-        });
-        return tr;
-      }));
+    var list = buckets(kol, data.confirmed_date, p);
+    var weekly = p.key === 'quarter';
+    var unit = weekly ? '주' : '일';
+    var step = Math.ceil(list.length / 7);
+    var last = list.length - 1;
+    function items(key) {
+      return list.map(function (b, i) {
+        return { name: b.name, tick: (last - i) % step === 0 ? b.tick : '', value: b.sum[key] };
+      });
     }
+    var range = list.length ? ' 최근 ' + list.length + unit : '';
+    barChart(document.getElementById('c-posts'), unit + '별 게시 수', range, items('posts'), last);
+    barChart(document.getElementById('c-avg'), unit + '별 평균 조회수', range, items('avg_views'), last);
+
+    var hours = kol.hours || [];
+    var peak = 0;
+    hours.forEach(function (v, i) { if (v > hours[peak]) peak = i; });
+    barChart(document.getElementById('c-hours'), '시간대별 게시 수',
+      ' 최근 ' + (kol.hour_days || 0) + '일 합계',
+      hours.map(function (v, h) {
+        return { name: h + '시', tick: h % 3 === 0 ? h + '시' : '', value: v };
+      }), peak);
+
+    /* 표: 그래프와 같은 구간을 최근 것부터. 하루 단위일 때는 집계 중인 날도 맨 위에 둔다 */
+    document.getElementById('d-caption').textContent = unit + '별 실적';
+    document.getElementById('d-col').textContent = weekly ? '기간' : '날짜';
+    var trs = list.slice().reverse().map(function (b) { return row(b.name, b.sum); });
+    if (!weekly && kol.partial) {
+      var part = kol.partial;
+      trs.unshift(row(K.longDate(part.date), {
+        posts: part.posts, forwarded: part.forwarded, views: part.views, reactions: part.reactions,
+        avg_views: part.viewed ? Math.round(part.views / part.viewed) : null
+      }, '집계 중'));
+    }
+    var rows = document.getElementById('d-rows');
+    rows.replaceChildren.apply(rows, trs);
+  }
+
+  function open(kol, data, fromNode, viaHistory) {
+    opener = fromNode || null;
+    shown = { kol: kol, data: data };
+    fill(kol, data);
 
     /* 열 때 방문 기록을 하나 쌓아 두어, 뒤로 가기를 누르면 팝업만 닫히게 한다 */
     var url = '#' + encodeURIComponent(kol.channel);
@@ -173,6 +217,11 @@
     if (!dlg.open) dlg.showModal();
     dlg.scrollTop = 0;
   }
+
+  K.periodControl(document.getElementById('d-period'));
+  K.onPeriod(function () {
+    if (dlg.open && shown) fill(shown.kol, shown.data);
+  });
 
   var closedByBack = false;
   dlg.addEventListener('close', function () {

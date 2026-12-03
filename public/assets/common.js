@@ -31,10 +31,60 @@
     return iso.slice(5, 7) + '/' + iso.slice(8, 10) + ' ' + iso.slice(11, 16);
   }
 
-  function prevDate(iso) {
+  function addDays(iso, n) {
     var d = new Date(iso + 'T00:00:00Z');
-    d.setUTCDate(d.getUTCDate() - 1);
+    d.setUTCDate(d.getUTCDate() + n);
     return d.toISOString().slice(0, 10);
+  }
+
+  function dayDiff(fromIso, toIso) {
+    return Math.round((Date.parse(toIso + 'T00:00:00Z') - Date.parse(fromIso + 'T00:00:00Z')) / 86400000);
+  }
+
+  /* 실적을 보는 기간. 모두 확정일에서 거슬러 올라가는 연속된 날들이다 */
+  var PERIODS = [
+    { key: 'day', label: '일', days: 1, versus: '전일 대비' },
+    { key: 'week', label: '주', days: 7, versus: '이전 7일 대비' },
+    { key: 'month', label: '월', days: 30, versus: '이전 30일 대비' },
+    { key: 'quarter', label: '3개월', days: 91, versus: '이전 13주 대비' }
+  ];
+  var current = PERIODS[0];
+  var listeners = [];
+
+  function period() { return current; }
+  function onPeriod(fn) { listeners.push(fn); }
+  function setPeriod(key) {
+    var next = PERIODS.filter(function (p) { return p.key === key; })[0];
+    if (!next || next === current) return;
+    current = next;
+    listeners.forEach(function (fn) { fn(current); });
+  }
+
+  /* 기간 고르는 버튼 묶음을 box 안에 만든다 */
+  function periodControl(box) {
+    box.setAttribute('role', 'group');
+    box.setAttribute('aria-label', '실적 기간');
+    var buttons = PERIODS.map(function (p) {
+      var b = el('button', '', p.label);
+      b.type = 'button';
+      b.dataset.period = p.key;
+      b.addEventListener('click', function () { setPeriod(p.key); });
+      box.appendChild(b);
+      return b;
+    });
+    function mark() {
+      buttons.forEach(function (b) {
+        b.setAttribute('aria-pressed', b.dataset.period === current.key ? 'true' : 'false');
+      });
+    }
+    onPeriod(mark);
+    mark();
+  }
+
+  /* '12월 3일' 또는 '11월 27일 ~ 12월 3일' */
+  function rangeText(endIso, days) {
+    if (days === 1) return longDate(endIso);
+    return longDate(addDays(endIso, -(days - 1))) + ' ~ ' + longDate(endIso);
   }
 
   function load() {
@@ -44,15 +94,39 @@
     });
   }
 
-  /* 확정일과 그 전날의 집계를 꺼낸다 */
-  function pick(kol, confirmedDate) {
-    var byDate = {};
-    (kol.days || []).forEach(function (d) { if (!d.partial) byDate[d.date] = d; });
-    return { cur: byDate[confirmedDate] || null, prev: byDate[prevDate(confirmedDate)] || null };
+  var SUM_KEYS = ['posts', 'forwarded', 'views', 'viewed', 'reactions'];
+
+  /* endIso 에 끝나는 days 일 동안의 합계.
+     수집된 날이 그 기간에 하나도 없으면 null, 일부만 있으면 full 이 거짓이고 covered 가 그 일수 */
+  function total(kol, endIso, days) {
+    var s = kol.series;
+    if (!s) return null;
+    var last = dayDiff(s.start, endIso);
+    var from = Math.max(last - days + 1, 0);
+    var to = Math.min(last, s.posts.length - 1);
+    if (from > to) return null;
+    var out = { covered: to - from + 1 };
+    SUM_KEYS.forEach(function (key) {
+      var sum = 0;
+      for (var i = from; i <= to; i++) sum += s[key][i];
+      out[key] = sum;
+    });
+    out.full = out.covered === days;
+    out.avg_views = out.viewed ? Math.round(out.views / out.viewed) : null;
+    return out;
+  }
+
+  /* 고른 기간의 합계(cur)와 바로 앞 같은 길이 기간의 합계(prev).
+     두 기간이 모두 빠짐없이 수집됐을 때만 prev 를 돌려주어 증감을 비교한다 */
+  function pick(kol, confirmedDate, p) {
+    p = p || current;
+    var cur = total(kol, confirmedDate, p.days);
+    var prev = total(kol, addDays(confirmedDate, -p.days), p.days);
+    return { cur: cur, prev: cur && cur.full && prev && prev.full ? prev : null };
   }
 
   function statusText(data) {
-    return longDate(data.confirmed_date) + ' 실적 확정 · 수집 ' + stamp(data.generated_at);
+    return longDate(data.confirmed_date) + '까지 확정 · 수집 ' + stamp(data.generated_at);
   }
 
   function el(tag, className, text) {
@@ -62,7 +136,7 @@
     return node;
   }
 
-  /* 전일 대비 증감을 채운다. asPercent 가 참이면 %, 아니면 개수 차이 */
+  /* 앞 기간 대비 증감을 채운다. asPercent 가 참이면 %, 아니면 개수 차이 */
   function setDelta(node, cur, prev, asPercent) {
     node.className = 'delta';
     node.removeAttribute('aria-label');
@@ -83,11 +157,13 @@
     }
     node.textContent = (diff > 0 ? '▲ ' : '▼ ') + size;
     node.classList.add(diff > 0 ? 'up' : 'down');
-    node.setAttribute('aria-label', '전일 대비 ' + size + (diff > 0 ? ' 증가' : ' 감소'));
+    node.setAttribute('aria-label', current.versus + ' ' + size + (diff > 0 ? ' 증가' : ' 감소'));
   }
 
   window.KOL = {
     num: num, compact: compact, longDate: longDate, shortDate: shortDate, stamp: stamp,
+    addDays: addDays, rangeText: rangeText, period: period, onPeriod: onPeriod,
+    periodControl: periodControl, total: total,
     load: load, pick: pick, statusText: statusText, el: el, setDelta: setDelta
   };
 })();

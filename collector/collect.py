@@ -5,13 +5,17 @@ data/kols.csv 에 등록된 공개 채널의 미리보기 페이지(t.me/s/<채�
   - data/posts/<날짜>.csv   게시글별 기록 (조회수는 다시 읽을 때마다 최신값으로 갱신)
   - data/subscribers.csv    날짜별 구독자 수
   - data/coverage.csv       채널별로 빠짐없이 읽기 시작한 날짜와 마지막으로 수집에 성공한 시각
+  - data/daily.csv          채널별·날짜별 집계 (주·월·3개월 실적 계산에 쓴다)
   - public/data/summary.json  사이트가 읽는 일별 집계
   - public/photos/<채널>.jpg   채널 프로필 이미지
 를 만든다. 표준 라이브러리만 쓴다. 날짜는 모두 한국 시간(KST) 기준.
 
+과거 기록을 한꺼번에 채우려면: python3 collector/collect.py --backfill 92  (92일 전까지 읽음)
+
 그룹방은 공개 페이지가 없어 여기서 수집하지 않는다. 주소가 확인된 그룹방은
 kols.csv 의 group_url 에 적어 두면 사이트에 링크로 나온다.
 """
+import argparse
 import concurrent.futures as cf
 import csv
 import datetime as dt
@@ -29,19 +33,24 @@ KOLS_CSV = ROOT / 'data' / 'kols.csv'
 POSTS_DIR = ROOT / 'data' / 'posts'
 SUBS_CSV = ROOT / 'data' / 'subscribers.csv'
 COVERAGE_CSV = ROOT / 'data' / 'coverage.csv'
+DAILY_CSV = ROOT / 'data' / 'daily.csv'
 SUMMARY_JSON = ROOT / 'public' / 'data' / 'summary.json'
 PHOTO_DIR = ROOT / 'public' / 'photos'
 
 KST = dt.timezone(dt.timedelta(hours=9))
 LOOKBACK_DAYS = 4    # 조회수가 계속 오르므로 최근 며칠은 매번 다시 읽는다 (새 채널도 여기서 시작)
-SUMMARY_DAYS = 14    # 사이트에 내보내는 일수
+SUMMARY_DAYS = 14    # 매번 다시 집계하는 최근 일수
+HISTORY_DAYS = 186   # 사이트에 내보내는 일수 (3개월 실적과 그 직전 3개월 비교까지)
+HOURS_DAYS = 14      # 시간대별 게시 수에 쓰는 최근 일수
 MAX_PAGES = 120      # 채널당 한 번에 읽는 최대 페이지 수 (페이지당 약 20개 글)
+BACKFILL_MAX_PAGES = 1000  # 과거 기록을 채울 때의 최대 페이지 수
 PAUSE = 1.2          # 한 채널 안에서 페이지 요청 사이 간격(초)
 WORKERS = 4          # 동시에 읽는 채널 수
 UA = 'Mozilla/5.0'
 
 POST_FIELDS = ['channel', 'post_id', 'posted_at', 'views', 'forwarded', 'reactions', 'media']
 SUBS_FIELDS = ['date', 'channel', 'subscribers', 'snapshot_at']
+DAILY_FIELDS = ['channel', 'date', 'posts', 'forwarded', 'views', 'viewed', 'reactions']
 CHANNEL_RE = re.compile(r'^[A-Za-z0-9_]{4,64}$')
 TWITTER_RE = re.compile(r'^[A-Za-z0-9_]{1,15}$')
 GROUP_URL_RE = re.compile(r'^https://t\.me/[A-Za-z0-9_+/\-]{2,80}$')
@@ -124,7 +133,7 @@ def parse_channel(page):
     return info
 
 
-def crawl(channel, cutoff, known_max_id):
+def crawl(channel, cutoff, known_max_id, max_pages=MAX_PAGES):
     """최신 글부터 거슬러 올라가며 읽는다.
 
     cutoff 보다 오래된 글이 나오고, 이미 저장된 기록(known_max_id)과 이어질 때까지 읽어
@@ -132,7 +141,7 @@ def crawl(channel, cutoff, known_max_id):
     반환: (글 목록, 채널 정보, 기간을 빠짐없이 읽었는지)
     """
     posts, info, before, complete = {}, None, None, False
-    for page_no in range(MAX_PAGES):
+    for page_no in range(max_pages):
         url = f'https://t.me/s/{channel}' + (f'?before={before}' if before else '')
         page = fetch(url)
         if page_no == 0:
@@ -161,7 +170,7 @@ def collect_one(job):
     out = {'error': None, 'posts': [], 'info': {}, 'has_photo': job['has_photo'],
            'complete': False}
     try:
-        posts, info, complete = crawl(channel, job['cutoff'], job['known_max'])
+        posts, info, complete = crawl(channel, job['cutoff'], job['known_max'], job['max_pages'])
     except RuntimeError as exc:
         out['error'] = '채널 페이지를 읽지 못함'
         out['detail'] = str(exc)
@@ -263,6 +272,13 @@ def aggregate(rows):
 
 
 def main():
+    parser = argparse.ArgumentParser(description='KOL 텔레그램 채널 수집기')
+    parser.add_argument('--backfill', type=int, default=0, metavar='일수',
+                        help='이 일수만큼 거슬러 올라가 과거 기록을 채운다 (한 번만 돌리는 용도)')
+    args = parser.parse_args()
+    lookback = max(args.backfill, LOOKBACK_DAYS)
+    max_pages = BACKFILL_MAX_PAGES if args.backfill else MAX_PAGES
+
     now = dt.datetime.now(KST)
     today = now.date()
     midnight = dt.datetime.combine(today, dt.time(), KST)
@@ -278,9 +294,10 @@ def main():
     if not kols:
         sys.exit(f'{KOLS_CSV} 에 등록된 채널이 없습니다.')
 
-    # 최근 기록만 읽는다: 화면에 내보내는 기간 + 여유 이틀
+    # 최근 기록만 읽는다: 다시 집계하는 기간 + 여유 이틀 (과거를 채울 때는 그 기간 전체)
     store = PostStore()
-    window = [(today - dt.timedelta(days=i)).isoformat() for i in range(SUMMARY_DAYS + 1, -1, -1)]
+    window_days = max(SUMMARY_DAYS, lookback) + 1
+    window = [(today - dt.timedelta(days=i)).isoformat() for i in range(window_days, -1, -1)]
     known_max = {}
     for date in window:
         for (channel, post_id) in store.day(date):
@@ -290,7 +307,8 @@ def main():
     coverage_rows = read_csv(COVERAGE_CSV)
     coverage = {r['channel']: r['complete_from'] for r in coverage_rows}
     collected_at = {r['channel']: r['collected_at'] for r in coverage_rows if r.get('collected_at')}
-    cutoff = midnight - dt.timedelta(days=LOOKBACK_DAYS)
+    cutoff = midnight - dt.timedelta(days=lookback)
+    recent_cutoff = midnight - dt.timedelta(days=LOOKBACK_DAYS)
 
     entries, jobs = [], []
     for kol in kols:
@@ -302,8 +320,12 @@ def main():
         if not CHANNEL_RE.match(channel):
             entry['error'] = '채널 주소 형식이 올바르지 않음'
             continue
-        jobs.append((entry, {'channel': channel, 'cutoff': cutoff,
+        # 과거를 채울 때, 이미 그 날짜까지 읽어 둔 채널은 평소처럼 최근만 읽는다 (중간에 끊겨 다시 돌릴 때를 위해)
+        filled = coverage.get(channel, '9999') <= cutoff.date().isoformat()
+        jobs.append((entry, {'channel': channel,
+                             'cutoff': recent_cutoff if filled else cutoff,
                              'known_max': known_max.get(channel),
+                             'max_pages': MAX_PAGES if filled else max_pages,
                              'has_photo': entry['has_photo']}))
 
     ok_count = 0
@@ -318,16 +340,18 @@ def main():
                       f'{result.get("detail", "")}', flush=True)
                 continue
             # 가장 오래된 글의 날짜는 중간부터 읽은 날일 수 있으므로 그다음 날부터를 온전한 날로 본다.
-            # 이미 쌓인 기록과 이어진 경우에는 기존 시작일을 그대로 둔다.
+            # 이미 쌓인 기록과 이어진 경우에는 기존 시작일과 비교해 더 이른 쪽을 쓴다.
             oldest = min(p['ts'] for p in result['posts']).date()
             next_day = (oldest + dt.timedelta(days=1)).isoformat()
             job = next(j for e, j in jobs if e is entry)
             if job['known_max'] is None or not result['complete']:
                 coverage[channel] = next_day
-            elif channel not in coverage:
-                first = store.first_date(channel)
-                coverage[channel] = ((dt.date.fromisoformat(first) + dt.timedelta(days=1)).isoformat()
-                                     if first else next_day)
+            else:
+                if channel not in coverage:
+                    first = store.first_date(channel)
+                    coverage[channel] = ((dt.date.fromisoformat(first) + dt.timedelta(days=1)).isoformat()
+                                         if first else next_day)
+                coverage[channel] = min(coverage[channel], next_day)
             collected_at[channel] = now.isoformat(timespec='seconds')
             for post in result['posts']:
                 store.put(channel, post)
@@ -362,33 +386,62 @@ def main():
         for (channel, _), row in store.day(date).items():
             by_channel.setdefault(channel, {}).setdefault(date, []).append(row)
 
-    dates = window[-SUMMARY_DAYS:]
+    # 날짜별 집계표를 고친다: 이번에 읽어 둔 기간만 다시 계산하고 그 전 날짜는 그대로 둔다
+    daily = {(r['channel'], r['date']): r for r in read_csv(DAILY_CSV)}
+    for channel, per_day in by_channel.items():
+        first_full = coverage.get(channel)
+        if not first_full:
+            continue
+        for date in window:
+            if date < first_full:
+                continue
+            rows = per_day.get(date)
+            if rows:
+                daily[(channel, date)] = dict(aggregate(rows), channel=channel, date=date)
+            else:
+                daily.pop((channel, date), None)
+    write_csv(DAILY_CSV, DAILY_FIELDS,
+              sorted(daily.values(), key=lambda r: (r['channel'], r['date'])))
+    daily_by_channel = {}
+    for (channel, date), row in daily.items():
+        daily_by_channel.setdefault(channel, {})[date] = row
+
+    history_start = today - dt.timedelta(days=HISTORY_DAYS)
+    metrics = ['posts', 'forwarded', 'views', 'viewed', 'reactions']
     summary_kols = []
     for entry in entries:
         channel, kol = entry['channel'], entry['kol']
-        days_out, hours, hour_days = [], [0] * 24, 0
         per_day = by_channel.get(channel, {})
+        table = daily_by_channel.get(channel, {})
         first_full = coverage.get(channel)
-        # 마지막으로 수집에 성공한 날까지만 내보낸다. 그날은 하루가 끝나기 전에 읽은 것이라 '집계 중'
+        # 마지막으로 수집에 성공한 날의 전날까지가 하루가 다 찬 날이고, 성공한 그날은 '집계 중'
         last_ok = collected_at.get(channel, '')[:10]
-        if first_full and last_ok:
-            for date in dates:
-                if date < first_full or date > last_ok:
-                    continue
-                day = aggregate(per_day.get(date, []))
-                if date != last_ok:
+        series, partial, hours, hour_days = None, None, [0] * 24, 0
+        if first_full and last_ok and first_full <= last_ok:
+            last_day = dt.date.fromisoformat(last_ok)
+            start = max(dt.date.fromisoformat(first_full), history_start)
+            end = last_day - dt.timedelta(days=1)
+            if start <= end:
+                series = {'start': start.isoformat()}
+                for metric in metrics:
+                    series[metric] = []
+                day = start
+                while day <= end:
+                    row = table.get(day.isoformat())
+                    for metric in metrics:
+                        series[metric].append(int(row[metric]) if row else 0)
+                    day += dt.timedelta(days=1)
+                for back in range(1, HOURS_DAYS + 1):
+                    date = (last_day - dt.timedelta(days=back)).isoformat()
+                    if date < first_full:
+                        break
                     hour_days += 1
                     for row in per_day.get(date, []):
                         hours[int(row['posted_at'][11:13])] += 1
-                days_out.append({
-                    'date': date,
-                    'posts': day['posts'],
-                    'forwarded': day['forwarded'],
-                    'views': day['views'],
-                    'avg_views': round(day['views'] / day['viewed']) if day['viewed'] else None,
-                    'reactions': day['reactions'],
-                    'partial': date == last_ok,
-                })
+            row = table.get(last_ok)
+            partial = {'date': last_ok}
+            for metric in metrics:
+                partial[metric] = int(row[metric]) if row else 0
         twitter = (kol.get('twitter') or '').strip().lstrip('@')
         if not TWITTER_RE.match(twitter):
             twitter = ''
@@ -408,7 +461,8 @@ def main():
             'group_url': group_url or None,
             'subscribers': latest_subs.get(channel),
             'error': entry['error'],
-            'days': days_out,
+            'series': series,
+            'partial': partial,
             'hours': hours,
             'hour_days': hour_days,
         })

@@ -59,9 +59,16 @@
 
     f.subs.textContent = K.num(kol.subscribers);
     f.posts.textContent = cur ? K.num(cur.posts) : '—';
-    f.views.textContent = cur ? K.num(cur.views) : '—';
+    /* 1억이 넘으면 칸을 넘치므로 '1.2억' 처럼 줄여 쓰고 정확한 값은 풍선말에 둔다 */
+    f.views.textContent = cur ? (cur.views >= 100000000 ? K.compact(cur.views) : K.num(cur.views)) : '—';
+    if (cur) f.views.title = K.num(cur.views);
     f.avg.textContent = cur ? K.num(cur.avg_views) : '—';
     K.setDelta(f.postsDelta, cur && cur.posts, prev && prev.posts, false);
+    /* 기간의 일부만 수집된 채널은 증감 대신 며칠치인지 적는다 */
+    if (cur && !cur.full) {
+      f.postsDelta.textContent = cur.covered + '일치';
+      f.postsDelta.title = '이 기간 가운데 수집된 ' + cur.covered + '일의 합계입니다.';
+    }
     K.setDelta(f.viewsDelta, cur && cur.views, prev && prev.views, true);
     K.setDelta(f.avgDelta, cur && cur.avg_views, prev && prev.avg_views, true);
 
@@ -105,18 +112,27 @@
 
   K.load().then(function (data) {
     state.data = data;
-    state.rows = data.kols.map(function (kol) {
-      var p = K.pick(kol, data.confirmed_date);
-      return { kol: kol, cur: p.cur, prev: p.prev, rank: 0 };
-    });
     document.getElementById('status').textContent = K.statusText(data);
-    var collected = data.kols.filter(function (k) { return (k.days || []).length > 0; }).length;
+    var collected = data.kols.filter(function (k) { return k.series || k.partial; }).length;
     var groups = data.kols.filter(function (k) { return k.group_url; }).length;
-    document.getElementById('counts').textContent =
-      '등록 KOL ' + data.kols.length + ' · 채널 수집 ' + collected + ' · 그룹방 확인 ' + groups;
+
+    /* 고른 기간으로 합계를 다시 내고 그린다 */
+    function apply() {
+      var p = K.period();
+      state.rows = data.kols.map(function (kol) {
+        var picked = K.pick(kol, data.confirmed_date, p);
+        return { kol: kol, cur: picked.cur, prev: picked.prev, rank: 0 };
+      });
+      document.getElementById('counts').textContent =
+        K.rangeText(data.confirmed_date, p.days) + ' · 등록 KOL ' + data.kols.length +
+        ' · 채널 수집 ' + collected + ' · 그룹방 확인 ' + groups;
+      render();
+    }
+    K.periodControl(document.getElementById('period'));
+    K.onPeriod(apply);
     sortSel.addEventListener('change', render);
     searchBox.addEventListener('input', render);
-    render();
+    apply();
 
     /* 주소 끝에 #채널 이 붙어 있으면 그 채널의 상세를 연다 */
     function fromHash() {

@@ -94,6 +94,32 @@ h1 { margin: 0; font-size: 28px; line-height: 1.25; font-weight: 700; }
 }
 .controls input { width: 200px; }
 
+/* 기간 고르는 버튼 묶음 */
+.seg {
+  display: inline-flex;
+  flex: none;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--card);
+}
+.seg button {
+  height: 42px;
+  min-width: 52px;
+  padding: 0 14px;
+  border: 0;
+  border-left: 1px solid var(--line-strong);
+  background: transparent;
+  font: inherit;
+  font-size: 14px;
+  color: var(--muted);
+  cursor: pointer;
+}
+.seg button:first-child { border-left: 0; border-radius: 7px 0 0 7px; }
+.seg button:last-child { border-radius: 0 7px 7px 0; }
+.seg button:hover { background: var(--chip); color: var(--ink); }
+.seg button[aria-pressed="true"] { background: var(--accent); color: #fff; font-weight: 700; }
+.seg button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; position: relative; }
+
 /* 칸 */
 .grid {
   display: grid;
@@ -182,7 +208,13 @@ h1 { margin: 0; font-size: 28px; line-height: 1.25; font-weight: 700; }
 .x-on { background: var(--ink); color: #FFFFFF; }
 .x-off { border: 1px dashed var(--dash); color: var(--dash); }
 
-.metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; min-height: 56px; }
+/* 총 조회수는 긴 기간에서 자릿수가 늘어나므로 그 칸만 넓게 잡는다 */
+.metrics {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr) minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 8px;
+  min-height: 56px;
+}
 .metric { display: flex; flex-direction: column; min-width: 0; }
 .label { font-size: 11.5px; color: var(--muted); white-space: nowrap; }
 .value { font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
@@ -255,7 +287,8 @@ html:has(dialog[open]) { overflow: hidden; }
 .d-body, .d-data { display: flex; flex-direction: column; gap: 16px; }
 .d-body { padding: 20px; }
 .d-data[hidden] { display: none; }
-.d-label { font-size: 13px; font-weight: 700; margin-bottom: -8px; }
+.d-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+.d-label { font-size: 13px; font-weight: 700; }
 .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
 .tile {
   background: var(--card);
@@ -392,6 +425,8 @@ html:has(dialog[open]) { overflow: hidden; }
   .page { padding: 24px 16px 40px; }
   h1 { font-size: 24px; }
   .controls { width: 100%; }
+  .seg { width: 100%; }
+  .seg button { flex: 1; padding: 0 4px; }
   .controls label { flex: 1 1 100%; }
   .controls input, .controls select { flex: 1; width: auto; min-width: 0; }
   .charts { grid-template-columns: minmax(0, 1fr); }

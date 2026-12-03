@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>KOL 트래커</title>
-<meta name="description" content="한국 KOL 텔레그램 채널의 일별 게시 실적">
+<meta name="description" content="한국 KOL 텔레그램 채널의 일·주·월·3개월 게시 실적">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230F766E'/%3E%3Cpath d='M9 22V10m0 7l8-7m-5 4l6 8' stroke='%23fff' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -26,6 +26,7 @@
 <div class="sub" id="counts">&nbsp;</div>
 </div>
 <div class="controls">
+<div class="seg" id="period"></div>
 <label>검색
 <input type="search" id="search" placeholder="KOL 이름, 채널" autocomplete="off">
 </label>
@@ -42,7 +43,7 @@
 </div>
 <div class="grid" id="kol-grid" aria-live="polite"></div>
 <p class="message" id="message" hidden></p>
-<p class="note">칸을 누르면 그 채널의 상세 실적이 열립니다. 순위는 선택한 기준으로 매깁니다. 증감은 전일 대비이며 ▲ 빨강은 증가, ▼ 파랑은 감소입니다. 조회수는 수집 시점까지의 누적이라 최근 날짜는 다음 수집에서 더 오를 수 있습니다. 그룹방은 주소가 확인된 곳만 링크로 연결되고 대화 수는 아직 수집 전이며, 참여 인원은 그날 한 번이라도 글을 쓴 사람 수입니다. X 아이콘은 트위터 계정으로 연결되고, 계정이 확인되지 않은 KOL은 점선으로 표시됩니다.</p>
+<p class="note">칸을 누르면 그 채널의 상세 실적이 열립니다. 기간은 확정일에서 거슬러 올라간 연속된 날들로, 일은 하루, 주는 7일, 월은 30일, 3개월은 13주(91일)입니다. 순위는 고른 기간과 기준으로 매깁니다. 증감은 바로 앞 같은 길이 기간 대비이며 ▲ 빨강은 증가, ▼ 파랑은 감소입니다. 기간의 일부만 수집된 채널은 증감 대신 '며칠치'인지 적습니다. 조회수는 수집 시점까지의 누적이라 최근 날짜는 다음 수집에서 더 오를 수 있습니다. 그룹방은 주소가 확인된 곳만 링크로 연결되고 대화 수는 아직 수집 전이며, 참여 인원은 그날 한 번이라도 글을 쓴 사람 수입니다. X 아이콘은 트위터 계정으로 연결되고, 계정이 확인되지 않은 KOL은 점선으로 표시됩니다.</p>
 </main>
 
 <template id="tpl-card">
@@ -87,7 +88,10 @@
 <p class="card-error" id="d-error" hidden></p>
 <p class="message" id="d-empty" hidden>아직 수집된 실적이 없습니다.</p>
 <div class="d-data" id="d-data">
+<div class="d-bar">
 <div class="d-label" id="d-day"></div>
+<div class="seg" id="d-period"></div>
+</div>
 <div class="tiles" id="d-tiles"></div>
 <div class="charts">
 <figure class="chart" id="c-posts"></figure>
@@ -96,14 +100,14 @@
 </div>
 <div class="table-wrap">
 <table class="daily">
-<caption>일별 실적</caption>
+<caption id="d-caption">일별 실적</caption>
 <thead>
-<tr><th scope="col">날짜</th><th scope="col">게시 수</th><th scope="col">전달 글</th><th scope="col">총 조회수</th><th scope="col">평균 조회수</th><th scope="col">반응</th></tr>
+<tr><th scope="col" id="d-col">날짜</th><th scope="col">게시 수</th><th scope="col">전달 글</th><th scope="col">총 조회수</th><th scope="col">평균 조회수</th><th scope="col">반응</th></tr>
 </thead>
 <tbody id="d-rows"></tbody>
 </table>
 </div>
-<p class="note">날짜와 시간은 한국 시간 기준입니다. 전달 글은 다른 채널의 글을 전달한 게시글 수, 반응은 글에 달린 이모지 반응 수의 합입니다. 그래프에는 집계가 끝난 날만 들어갑니다.</p>
+<p class="note">날짜와 시간은 한국 시간 기준입니다. 전달 글은 다른 채널의 글을 전달한 게시글 수, 반응은 글에 달린 이모지 반응 수의 합입니다. 그래프에는 집계가 끝난 날만 들어가고, 일은 최근 14일, 주와 월은 그 기간의 하루하루, 3개월은 주 단위로 보여 줍니다. 시간대별 게시 수는 기간과 상관없이 최근 14일 합계입니다.</p>
 </div>
 </div>
 </dialog>
