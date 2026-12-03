@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-04T04:36:20+09:00",
+ "generated_at": "2026-12-04T04:39:11+09:00",
  "confirmed_date": "2026-12-03",
  "kols": [
   {
@@ -45,7 +45,7 @@
      "date": "2026-12-03",
      "posts": 29,
      "forwarded": 5,
-     "views": 82790,
+     "views": 82800,
      "avg_views": 2855,
      "reactions": 108,
      "partial": false
@@ -54,8 +54,8 @@
      "date": "2026-12-04",
      "posts": 4,
      "forwarded": 0,
-     "views": 5268,
-     "avg_views": 1317,
+     "views": 5328,
+     "avg_views": 1332,
      "reactions": 11,
      "partial": true
     }
@@ -86,7 +86,7 @@
      "date": "2026-12-01",
      "posts": 32,
      "forwarded": 14,
-     "views": 98880,
+     "views": 98890,
      "avg_views": 3090,
      "reactions": 163,
      "partial": false
@@ -95,8 +95,8 @@
      "date": "2026-12-02",
      "posts": 62,
      "forwarded": 15,
-     "views": 198800,
-     "avg_views": 3206,
+     "views": 198820,
+     "avg_views": 3207,
      "reactions": 255,
      "partial": false
     },
@@ -104,8 +104,8 @@
      "date": "2026-12-03",
      "posts": 102,
      "forwarded": 43,
-     "views": 276330,
-     "avg_views": 2709,
+     "views": 276510,
+     "avg_views": 2711,
      "reactions": 207,
      "partial": false
     },
@@ -113,8 +113,8 @@
      "date": "2026-12-04",
      "posts": 16,
      "forwarded": 5,
-     "views": 20857,
-     "avg_views": 1304,
+     "views": 20939,
+     "avg_views": 1309,
      "reactions": 9,
      "partial": true
     }
