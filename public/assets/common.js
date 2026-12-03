@@ -98,22 +98,46 @@
 
   /* endIso 에 끝나는 days 일 동안의 합계.
      수집된 날이 그 기간에 하나도 없으면 null, 일부만 있으면 full 이 거짓이고 covered 가 그 일수 */
-  function total(kol, endIso, days) {
-    var s = kol.series;
+  function sumSeries(s, keys, endIso, days) {
     if (!s) return null;
     var last = dayDiff(s.start, endIso);
     var from = Math.max(last - days + 1, 0);
-    var to = Math.min(last, s.posts.length - 1);
+    var to = Math.min(last, s[keys[0]].length - 1);
     if (from > to) return null;
     var out = { covered: to - from + 1 };
-    SUM_KEYS.forEach(function (key) {
+    keys.forEach(function (key) {
       var sum = 0;
       for (var i = from; i <= to; i++) sum += s[key][i];
       out[key] = sum;
     });
     out.full = out.covered === days;
-    out.avg_views = out.viewed ? Math.round(out.views / out.viewed) : null;
     return out;
+  }
+
+  function total(kol, endIso, days) {
+    var out = sumSeries(kol.series, SUM_KEYS, endIso, days);
+    if (out) out.avg_views = out.viewed ? Math.round(out.views / out.viewed) : null;
+    return out;
+  }
+
+  /* 그룹방 합계. people 은 하루면 그날 참여 인원, 여러 날이면 하루 평균이다
+     (누가 썼는지는 저장하지 않으므로 여러 날에 걸친 중복 없는 인원은 셀 수 없다) */
+  function groupTotal(kol, endIso, days) {
+    var out = sumSeries(kol.group, ['messages', 'speakers'], endIso, days);
+    if (out) out.people = Math.round(out.speakers / out.covered);
+    return out;
+  }
+
+  function pickGroup(kol, confirmedDate, p) {
+    p = p || current;
+    var cur = groupTotal(kol, confirmedDate, p.days);
+    var prev = groupTotal(kol, addDays(confirmedDate, -p.days), p.days);
+    return { cur: cur, prev: cur && cur.full && prev && prev.full ? prev : null };
+  }
+
+  /* 참여 인원 이름표: 하루는 그대로, 여러 날은 하루 평균임을 밝힌다 */
+  function peopleLabel(p) {
+    return (p || current).days === 1 ? '참여 인원' : '일평균 인원';
   }
 
   /* 고른 기간의 합계(cur)와 바로 앞 같은 길이 기간의 합계(prev).
@@ -163,7 +187,8 @@
   window.KOL = {
     num: num, compact: compact, longDate: longDate, shortDate: shortDate, stamp: stamp,
     addDays: addDays, rangeText: rangeText, period: period, onPeriod: onPeriod,
-    periodControl: periodControl, total: total,
+    periodControl: periodControl, total: total, groupTotal: groupTotal, pickGroup: pickGroup,
+    peopleLabel: peopleLabel,
     load: load, pick: pick, statusText: statusText, el: el, setDelta: setDelta
   };
 })();

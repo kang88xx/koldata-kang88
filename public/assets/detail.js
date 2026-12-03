@@ -99,27 +99,43 @@
     for (var i = count - 1; i >= 0; i--) {
       var end = K.addDays(endIso, -i * size);
       var sum = K.total(kol, end, size);
-      if (sum && sum.full) {
+      var group = K.groupTotal(kol, end, size);
+      if (group && !group.full) group = null;
+      if (sum && !sum.full) sum = null;
+      if (sum || group) {
         list.push({
           name: K.rangeText(end, size),
           tick: K.shortDate(K.addDays(end, -(size - 1))),
-          sum: sum
+          sum: sum,
+          group: group
         });
       }
     }
     return list;
   }
 
-  function row(label, sum, tag) {
+  /* 표의 한 줄. sum 은 채널 실적, group 은 그룹방 값(그룹방 칸을 보일 때만 { messages, people } 또는 null) */
+  function row(label, sum, group, withGroup, tag) {
     var tr = el('tr', tag ? 'partial' : '');
     var head = el('th', '', label);
     head.scope = 'row';
     if (tag) head.appendChild(el('span', 'tag', tag));
     tr.appendChild(head);
-    [sum.posts, sum.forwarded, sum.views, sum.avg_views, sum.reactions].forEach(function (v) {
-      tr.appendChild(el('td', '', K.num(v)));
-    });
+    var cells = sum ? [sum.posts, sum.forwarded, sum.views, sum.avg_views, sum.reactions]
+      : [null, null, null, null, null];
+    if (withGroup) cells.push(group ? group.messages : null, group ? group.people : null);
+    cells.forEach(function (v) { tr.appendChild(el('td', '', K.num(v))); });
     return tr;
+  }
+
+  /* 막대 그래프에 넣을 항목들. 값이 없는 구간은 뺀다 */
+  function chartItems(list, read) {
+    var kept = list.filter(function (b) { return read(b) !== undefined; });
+    var step = Math.ceil(kept.length / 7);
+    var last = kept.length - 1;
+    return kept.map(function (b, i) {
+      return { name: b.name, tick: (last - i) % step === 0 ? b.tick : '', value: read(b) };
+    });
   }
 
   var shown = null;
@@ -149,7 +165,8 @@
     error.hidden = !kol.error;
     error.textContent = kol.error ? '수집 문제: ' + kol.error : '';
 
-    var hasData = !!(kol.series || kol.partial);
+    var withGroup = !!(kol.group || kol.group_partial);
+    var hasData = !!(kol.series || kol.partial || withGroup);
     document.getElementById('d-empty').hidden = hasData;
     document.getElementById('d-data').hidden = !hasData;
     if (!hasData) return;
@@ -158,28 +175,43 @@
     if (!cur) label += ' · 이 기간에 수집된 날이 없습니다';
     else if (!cur.full) label += ' · 수집된 ' + cur.covered + '일 기준';
     document.getElementById('d-day').textContent = label;
-    document.getElementById('d-tiles').replaceChildren(
+    var tiles = [
       tile('구독자', kol.subscribers),
       tile('게시 수', cur && cur.posts, cur && cur.posts, prev && prev.posts, false),
       tile('총 조회수', cur && cur.views, cur && cur.views, prev && prev.views, true),
       tile('평균 조회수', cur && cur.avg_views, cur && cur.avg_views, prev && prev.avg_views, true),
       tile('전달 글', cur && cur.forwarded),
       tile('반응', cur && cur.reactions)
-    );
+    ];
+    if (withGroup) {
+      var g = K.pickGroup(kol, data.confirmed_date, p);
+      var part = g.cur && !g.cur.full ? ' (' + g.cur.covered + '일치)' : '';
+      tiles.push(
+        tile('그룹방 대화 수' + part, g.cur && g.cur.messages,
+          g.cur && g.cur.messages, g.prev && g.prev.messages, true),
+        tile('그룹방 ' + K.peopleLabel(p), g.cur && g.cur.people,
+          g.cur && g.cur.people, g.prev && g.prev.people, true)
+      );
+    }
+    var tileBox = document.getElementById('d-tiles');
+    tileBox.replaceChildren.apply(tileBox, tiles);
 
     var list = buckets(kol, data.confirmed_date, p);
     var weekly = p.key === 'quarter';
     var unit = weekly ? '주' : '일';
-    var step = Math.ceil(list.length / 7);
-    var last = list.length - 1;
-    function items(key) {
-      return list.map(function (b, i) {
-        return { name: b.name, tick: (last - i) % step === 0 ? b.tick : '', value: b.sum[key] };
-      });
+    function draw(id, title, read) {
+      var items = chartItems(list, read);
+      barChart(document.getElementById(id), title,
+        items.length ? ' 최근 ' + items.length + unit : '', items, items.length - 1);
+      return items.length;
     }
-    var range = list.length ? ' 최근 ' + list.length + unit : '';
-    barChart(document.getElementById('c-posts'), unit + '별 게시 수', range, items('posts'), last);
-    barChart(document.getElementById('c-avg'), unit + '별 평균 조회수', range, items('avg_views'), last);
+    draw('c-posts', unit + '별 게시 수', function (b) { return b.sum ? b.sum.posts : undefined; });
+    draw('c-avg', unit + '별 평균 조회수', function (b) { return b.sum ? b.sum.avg_views : undefined; });
+    var groupFig = document.getElementById('c-group');
+    groupFig.hidden = !withGroup;
+    if (withGroup) {
+      draw('c-group', unit + '별 그룹방 대화 수', function (b) { return b.group ? b.group.messages : undefined; });
+    }
 
     var hours = kol.hours || [];
     var peak = 0;
@@ -193,13 +225,32 @@
     /* 표: 그래프와 같은 구간을 최근 것부터. 하루 단위일 때는 집계 중인 날도 맨 위에 둔다 */
     document.getElementById('d-caption').textContent = unit + '별 실적';
     document.getElementById('d-col').textContent = weekly ? '기간' : '날짜';
-    var trs = list.slice().reverse().map(function (b) { return row(b.name, b.sum); });
-    if (!weekly && kol.partial) {
-      var part = kol.partial;
-      trs.unshift(row(K.longDate(part.date), {
-        posts: part.posts, forwarded: part.forwarded, views: part.views, reactions: part.reactions,
-        avg_views: part.viewed ? Math.round(part.views / part.viewed) : null
-      }, '집계 중'));
+    document.getElementById('d-people').textContent = weekly ? '일평균 인원' : '참여 인원';
+    Array.prototype.forEach.call(document.querySelectorAll('#detail .g-col'), function (th) {
+      th.hidden = !withGroup;
+    });
+    var trs = list.slice().reverse().map(function (b) {
+      return row(b.name, b.sum, b.group, withGroup);
+    });
+    if (!weekly) {
+      /* 집계 중인 날: 채널과 그룹방의 마지막 수집일이 다를 수 있어 날짜별로 따로 낸다 */
+      var pending = {};
+      if (kol.partial) {
+        pending[kol.partial.date] = { sum: {
+          posts: kol.partial.posts, forwarded: kol.partial.forwarded, views: kol.partial.views,
+          reactions: kol.partial.reactions,
+          avg_views: kol.partial.viewed ? Math.round(kol.partial.views / kol.partial.viewed) : null
+        } };
+      }
+      if (kol.group_partial) {
+        var slot = pending[kol.group_partial.date] || (pending[kol.group_partial.date] = {});
+        slot.group = { messages: kol.group_partial.messages, people: kol.group_partial.speakers };
+      }
+      Object.keys(pending).sort().forEach(function (date) {
+        if (date > data.confirmed_date) {
+          trs.unshift(row(K.longDate(date), pending[date].sum, pending[date].group, withGroup, "집계 중"));
+        }
+      });
     }
     var rows = document.getElementById('d-rows');
     rows.replaceChildren.apply(rows, trs);

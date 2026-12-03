@@ -94,6 +94,29 @@ h1 { margin: 0; font-size: 28px; line-height: 1.25; font-weight: 700; }
 }
 .controls input { width: 200px; }
 
+/* 페이지 넘김 */
+.pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; }
+.pager[hidden] { display: none; }
+.pager button {
+  min-width: 42px;
+  height: 42px;
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--card);
+  font: inherit;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  cursor: pointer;
+}
+.pager button:hover:not(:disabled):not(.current) { background: var(--chip); }
+.pager button.current { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 700; }
+.pager button:disabled { color: var(--dash); cursor: default; }
+.pager button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.pager .gap { color: var(--muted); padding: 0 2px; }
+.pager .range { flex-basis: 100%; text-align: center; font-size: 13px; color: var(--muted); }
+
 /* 기간 고르는 버튼 묶음 */
 .seg {
   display: inline-flex;
@@ -286,7 +309,7 @@ html:has(dialog[open]) { overflow: hidden; }
 .d-close:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .d-body, .d-data { display: flex; flex-direction: column; gap: 16px; }
 .d-body { padding: 20px; }
-.d-data[hidden] { display: none; }
+.d-data[hidden], .chart[hidden], .daily [hidden] { display: none; }
 .d-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
 .d-label { font-size: 13px; font-weight: 700; }
 .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }

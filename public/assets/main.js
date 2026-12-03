@@ -8,10 +8,13 @@
   var message = document.getElementById('message');
   var sortSel = document.getElementById('sort');
   var searchBox = document.getElementById('search');
-  var state = { data: null, rows: [] };
+  var pager = document.getElementById('pager');
+  var PAGE_SIZE = 100;
+  var state = { data: null, rows: [], page: 1 };
 
   function sortValue(row, key) {
     if (key === 'subscribers') return row.kol.subscribers;
+    if (key === 'group') return row.group ? row.group.messages : null;
     return row.cur ? row.cur[key] : null;
   }
 
@@ -80,6 +83,13 @@
       f.groupLink.remove();
     }
     f.group.textContent = kol.group_status || '미확인';
+    var g = row.group;
+    f.peopleLabel.textContent = K.peopleLabel();
+    if (g) {
+      f.groupMsgs.textContent = K.num(g.messages);
+      f.groupPeople.textContent = K.num(g.people);
+      if (!g.full) f.groupMsgs.parentNode.title = '이 기간 가운데 수집된 ' + g.covered + '일의 값입니다.';
+    }
 
     if (kol.error) node.appendChild(K.el('div', 'card-error', '수집 문제: ' + kol.error));
 
@@ -91,6 +101,48 @@
     return node;
   }
 
+  function pageButton(label, page, opts) {
+    var b = K.el('button', opts.current ? 'current' : '', label);
+    b.type = 'button';
+    if (opts.name) b.setAttribute('aria-label', opts.name);
+    if (opts.current) b.setAttribute('aria-current', 'page');
+    if (opts.disabled) b.disabled = true;
+    else {
+      b.addEventListener('click', function () {
+        state.page = page;
+        render();
+        document.querySelector('.toolbar').scrollIntoView();
+      });
+    }
+    return b;
+  }
+
+  /* 칸 아래의 페이지 넘김. 한 페이지면 숨긴다 */
+  function drawPager(pages, from, count) {
+    pager.hidden = pages <= 1;
+    if (pages <= 1) {
+      pager.replaceChildren();
+      return;
+    }
+    var cur = state.page;
+    var nodes = [pageButton('이전', cur - 1, { disabled: cur === 1, name: '이전 페이지' })];
+    var gap = false;
+    for (var n = 1; n <= pages; n++) {
+      /* 처음, 끝, 현재 앞뒤 두 쪽만 보이고 나머지는 … 로 줄인다 */
+      if (n === 1 || n === pages || Math.abs(n - cur) <= 2) {
+        nodes.push(pageButton(String(n), n, { current: n === cur, name: n + '페이지' }));
+        gap = false;
+      } else if (!gap) {
+        nodes.push(K.el('span', 'gap', '…'));
+        gap = true;
+      }
+    }
+    nodes.push(pageButton('다음', cur + 1, { disabled: cur === pages, name: '다음 페이지' }));
+    nodes.push(K.el('span', 'range',
+      K.num(from + 1) + '–' + K.num(Math.min(from + PAGE_SIZE, count)) + ' / ' + K.num(count)));
+    pager.replaceChildren.apply(pager, nodes);
+  }
+
   function render() {
     var sorted = rank(state.rows, sortSel.value);
     var query = searchBox.value.trim().toLowerCase();
@@ -99,7 +151,11 @@
       return row.kol.name.toLowerCase().indexOf(query) !== -1 ||
         row.kol.channel.toLowerCase().indexOf(query) !== -1;
     });
-    grid.replaceChildren.apply(grid, shown.map(card));
+    var pages = Math.max(1, Math.ceil(shown.length / PAGE_SIZE));
+    if (state.page > pages) state.page = pages;
+    var from = (state.page - 1) * PAGE_SIZE;
+    grid.replaceChildren.apply(grid, shown.slice(from, from + PAGE_SIZE).map(card));
+    drawPager(pages, from, shown.length);
     if (shown.length === 0) {
       message.textContent = state.rows.length === 0
         ? '등록된 KOL이 없습니다.'
@@ -115,23 +171,26 @@
     document.getElementById('status').textContent = K.statusText(data);
     var collected = data.kols.filter(function (k) { return k.series || k.partial; }).length;
     var groups = data.kols.filter(function (k) { return k.group_url; }).length;
+    var groupsRead = data.kols.filter(function (k) { return k.group || k.group_partial; }).length;
 
     /* 고른 기간으로 합계를 다시 내고 그린다 */
     function apply() {
       var p = K.period();
       state.rows = data.kols.map(function (kol) {
         var picked = K.pick(kol, data.confirmed_date, p);
-        return { kol: kol, cur: picked.cur, prev: picked.prev, rank: 0 };
+        return { kol: kol, cur: picked.cur, prev: picked.prev, rank: 0,
+          group: K.groupTotal(kol, data.confirmed_date, p.days) };
       });
       document.getElementById('counts').textContent =
         K.rangeText(data.confirmed_date, p.days) + ' · 등록 KOL ' + data.kols.length +
-        ' · 채널 수집 ' + collected + ' · 그룹방 확인 ' + groups;
+        ' · 채널 수집 ' + collected + ' · 그룹방 확인 ' + groups + ' · 그룹방 수집 ' + groupsRead;
       render();
     }
     K.periodControl(document.getElementById('period'));
-    K.onPeriod(apply);
-    sortSel.addEventListener('change', render);
-    searchBox.addEventListener('input', render);
+    K.onPeriod(function () { state.page = 1; apply(); });
+    function firstPage() { state.page = 1; render(); }
+    sortSel.addEventListener('change', firstPage);
+    searchBox.addEventListener('input', firstPage);
     apply();
 
     /* 주소 끝에 #채널 이 붙어 있으면 그 채널의 상세를 연다 */

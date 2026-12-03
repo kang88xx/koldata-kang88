@@ -6,6 +6,7 @@ data/kols.csv 에 등록된 공개 채널의 미리보기 페이지(t.me/s/<채�
   - data/subscribers.csv    날짜별 구독자 수
   - data/coverage.csv       채널별로 빠짐없이 읽기 시작한 날짜와 마지막으로 수집에 성공한 시각
   - data/daily.csv          채널별·날짜별 집계 (주·월·3개월 실적 계산에 쓴다)
+  - data/groups_daily.csv   그룹방별·날짜별 대화 수 (collect_groups.py 가 만든 것을 읽기만 한다)
   - public/data/summary.json  사이트가 읽는 일별 집계
   - public/photos/<채널>.jpg   채널 프로필 이미지
 를 만든다. 표준 라이브러리만 쓴다. 날짜는 모두 한국 시간(KST) 기준.
@@ -34,6 +35,8 @@ POSTS_DIR = ROOT / 'data' / 'posts'
 SUBS_CSV = ROOT / 'data' / 'subscribers.csv'
 COVERAGE_CSV = ROOT / 'data' / 'coverage.csv'
 DAILY_CSV = ROOT / 'data' / 'daily.csv'
+GROUPS_DAILY_CSV = ROOT / 'data' / 'groups_daily.csv'  # collect_groups.py 가 만든다
+GROUPS_CSV = ROOT / 'data' / 'groups.csv'
 SUMMARY_JSON = ROOT / 'public' / 'data' / 'summary.json'
 PHOTO_DIR = ROOT / 'public' / 'photos'
 
@@ -407,6 +410,10 @@ def main():
         daily_by_channel.setdefault(channel, {})[date] = row
 
     history_start = today - dt.timedelta(days=HISTORY_DAYS)
+    group_state = {r['channel']: r for r in read_csv(GROUPS_CSV)}
+    group_daily = {}
+    for row in read_csv(GROUPS_DAILY_CSV):
+        group_daily.setdefault(row['channel'], {})[row['date']] = row
     metrics = ['posts', 'forwarded', 'views', 'viewed', 'reactions']
     summary_kols = []
     for entry in entries:
@@ -449,6 +456,26 @@ def main():
         if not GROUP_URL_RE.match(group_url):
             group_url = ''
         group_status = (kol.get('group_status') or '').strip() or ('확인' if group_url else '미확인')
+        # 그룹방 대화 수: 수집해 둔 날짜별 집계를 그대로 싣는다 (마지막으로 수집한 날은 '집계 중')
+        group, group_partial = None, None
+        state = group_state.get(channel) or {}
+        if group_url and state.get('complete_from') and state.get('collected_at'):
+            g_rows = group_daily.get(channel, {})
+            g_last = dt.date.fromisoformat(state['collected_at'][:10])
+            g_start = max(dt.date.fromisoformat(state['complete_from']), history_start)
+            g_end = g_last - dt.timedelta(days=1)
+            if g_start <= g_end:
+                group = {'start': g_start.isoformat(), 'messages': [], 'speakers': []}
+                day = g_start
+                while day <= g_end:
+                    row = g_rows.get(day.isoformat())
+                    group['messages'].append(int(row['messages']) if row else 0)
+                    group['speakers'].append(int(row['speakers']) if row else 0)
+                    day += dt.timedelta(days=1)
+            row = g_rows.get(g_last.isoformat())
+            group_partial = {'date': g_last.isoformat(),
+                             'messages': int(row['messages']) if row else 0,
+                             'speakers': int(row['speakers']) if row else 0}
         summary_kols.append({
             'name': entry['name'],
             'channel': channel,
@@ -459,6 +486,8 @@ def main():
             'twitter_url': f'https://x.com/{twitter}' if twitter else None,
             'group_status': group_status,
             'group_url': group_url or None,
+            'group': group,
+            'group_partial': group_partial,
             'subscribers': latest_subs.get(channel),
             'error': entry['error'],
             'series': series,
