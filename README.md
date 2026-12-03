@@ -13,6 +13,8 @@
 | `data/subscribers.csv` | 날짜별 구독자 수. |
 | `data/coverage.csv` | 채널별로 빠짐없이 읽기 시작한 날짜와 마지막 수집 성공 시각. 그 사이 날짜만 집계에 씁니다. |
 | `data/daily.csv` | 채널별·날짜별 집계(게시 수, 전달 글, 조회수, 반응). 주·월·3개월 실적은 이 표를 더해 냅니다. |
+| `data/groups_daily.csv`, `data/groups.csv` | 그룹방별·날짜별 대화 수와 참여 인원, 그룹방별 수집 상태. |
+| `collector/collect_groups.py`, `collector/telegram_login.py` | 그룹방 수집기와 텔레그램 로그인 스크립트. |
 | `public/` | 사이트 파일. `public/data/summary.json` 이 화면에 쓰이는 일별 집계입니다. |
 | `.github/workflows/collect.yml` | 자동 수집 일정. |
 
@@ -47,3 +49,23 @@ kol,channel,twitter,group_status,group_url,group_note
 ```
 python3 collector/collect.py --backfill 92
 ```
+
+## 그룹방 대화 수
+
+그룹방은 공개 미리보기가 없어 텔레그램 계정으로 읽습니다. 그래서 GitHub가 아니라 로그인해 둔 PC에서 돌립니다.
+
+1. https://my.telegram.org 에서 `api_id` 와 `api_hash` 를 발급받습니다.
+2. 한 번만 로그인합니다. 값과 세션 파일은 프로젝트 밖 `~/.kol-telegram/` 에 저장됩니다. 비밀번호와 같으니 저장소나 공유 폴더에 두지 마세요.
+   ```
+   ~/.kol-telegram/venv/bin/python collector/telegram_login.py
+   ```
+3. 수집합니다. `data/kols.csv` 의 `group_url` 이 적힌 방만 읽고, 끝나면 `data/groups_daily.csv` 를 커밋해 올리면 다음 채널 수집 때 사이트에 반영됩니다.
+   ```
+   ~/.kol-telegram/venv/bin/python collector/collect_groups.py
+   ```
+
+- 저장하는 것은 날짜별 개수뿐입니다. 대화 내용과 참여자가 누구인지는 저장하지 않습니다.
+- 대화 수는 사람이 쓴 메시지 수입니다. 입장·퇴장 알림, 봇이 쓴 글, 연결된 채널의 글이 자동으로 넘어온 것은 뺍니다.
+- 참여 인원은 그날 한 번이라도 글을 쓴 사람 수입니다. 주·월·3개월에서는 하루 평균으로 보여 줍니다(누가 썼는지 저장하지 않아 여러 날의 중복 없는 인원은 셀 수 없습니다).
+- 읽기만 합니다. 초대 링크로만 들어가는 방은 계정이 이미 들어가 있을 때만 읽습니다.
+- 처음 읽는 방은 8일 전부터 읽습니다. 더 길게 채우려면 `--days 30 --refill` 처럼 줍니다.

@@ -3,3 +3,7 @@ data/group_sample.csv
 __pycache__/
 .omc/
 .vercel/
+
+# 사용자가 저장한 참고용 웹페이지 (저장소에 올리지 않음)
+/*.html
+/*_files/
