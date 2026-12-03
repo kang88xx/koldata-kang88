@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>KOL 상세 · KOL 트래커</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230F766E'/%3E%3Cpath d='M9 22V10m0 7l8-7m-5 4l6 8' stroke='%23fff' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Space+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<header class="top">
+<div class="top-in">
+<a class="brand" href="./">KOL 트래커</a>
+<div class="status" id="status" aria-live="polite">불러오는 중</div>
+</div>
+</header>
+<main class="page">
+<a class="back" href="./">← 메인으로</a>
+<div class="kol-head" id="kol-head" hidden>
+<img class="photo photo-lg" id="kol-photo" alt="" width="56" height="56" hidden>
+<div class="heading">
+<h1 id="kol-name"></h1>
+<div class="sub" id="kol-links"></div>
+</div>
+</div>
+<div class="table-wrap" id="table-wrap" hidden>
+<table class="daily">
+<caption>일별 채널 실적 (최근 14일, 한국 시간 기준)</caption>
+<thead>
+<tr><th scope="col">날짜</th><th scope="col">게시 수</th><th scope="col">전달 글</th><th scope="col">총 조회수</th><th scope="col">평균 조회수</th><th scope="col">반응</th></tr>
+</thead>
+<tbody id="daily-body"></tbody>
+</table>
+</div>
+<p class="message" id="message" hidden></p>
+<p class="note">전달 글은 다른 채널의 글을 전달한 게시글 수이고, 반응은 글에 달린 이모지 반응 수의 합입니다. 조회수는 수집 시점까지의 누적이라 최근 날짜는 다음 수집에서 더 오를 수 있습니다. 그룹방 실적은 아직 수집 전입니다.</p>
+</main>
+<script src="assets/common.js"></script>
+<script src="assets/kol.js"></script>
+</body>
+</html>

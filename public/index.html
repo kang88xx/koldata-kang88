@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>KOL 트래커</title>
+<meta name="description" content="한국 KOL 텔레그램 채널의 일별 게시 실적">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230F766E'/%3E%3Cpath d='M9 22V10m0 7l8-7m-5 4l6 8' stroke='%23fff' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Space+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<header class="top">
+<div class="top-in">
+<a class="brand" href="./">KOL 트래커</a>
+<div class="status" id="status" aria-live="polite">불러오는 중</div>
+</div>
+</header>
+<main class="page">
+<div class="toolbar">
+<div class="heading">
+<h1>KOL 실적</h1>
+<div class="sub" id="counts">&nbsp;</div>
+</div>
+<div class="controls">
+<label>검색
+<input type="search" id="search" placeholder="KOL 이름, 채널" autocomplete="off">
+</label>
+<label>순위 기준
+<select id="sort">
+<option value="posts">게시 수 많은 순</option>
+<option value="views">총 조회수 높은 순</option>
+<option value="avg_views">평균 조회수 높은 순</option>
+<option value="subscribers">구독자 많은 순</option>
+<option value="group" disabled>그룹방 대화 많은 순 (수집 전)</option>
+</select>
+</label>
+</div>
+</div>
+<div class="grid" id="kol-grid" aria-live="polite"></div>
+<p class="message" id="message" hidden></p>
+<p class="note">순위는 선택한 기준으로 매깁니다. 증감은 전일 대비이며 ▲ 빨강은 증가, ▼ 파랑은 감소입니다. 조회수는 수집 시점까지의 누적이라 최근 날짜는 다음 수집에서 더 오를 수 있습니다. 그룹방은 아직 수집 전이며, 참여 인원은 그날 한 번이라도 글을 쓴 사람 수입니다. X 아이콘은 트위터 계정으로 연결되고, 계정이 확인되지 않은 KOL은 점선으로 표시됩니다.</p>
+</main>
+
+<template id="tpl-card">
+<article class="card">
+<div class="card-head">
+<div class="rank" data-f="rank"></div>
+<img class="photo" data-f="photo" alt="" width="32" height="32" loading="lazy">
+<div class="photo photo-none" data-f="initial" aria-hidden="true"></div>
+<a class="name" data-f="name" target="_blank" rel="noopener"></a>
+<a class="detail" data-f="detail">상세</a>
+<a class="x" data-f="x" target="_blank" rel="noopener">
+<span class="x-box x-on"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M4 3l16 18"></path><path d="M20 3L4 21"></path></svg></span>
+</a>
+<span class="x" data-f="nox" role="img" aria-label="X(트위터) 계정 미확인">
+<span class="x-box x-off"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M4 3l16 18"></path><path d="M20 3L4 21"></path></svg></span>
+</span>
+</div>
+<div class="metrics">
+<div class="metric"><div class="label">구독자</div><div class="value" data-f="subs"></div></div>
+<div class="metric"><div class="label">게시 수</div><div class="value" data-f="posts"></div><div class="delta" data-f="postsDelta"></div></div>
+<div class="metric"><div class="label">총 조회수</div><div class="value" data-f="views"></div><div class="delta" data-f="viewsDelta"></div></div>
+<div class="metric"><div class="label">평균 조회수</div><div class="value" data-f="avg"></div><div class="delta" data-f="avgDelta"></div></div>
+</div>
+<div class="group">
+<div><b class="group-title">그룹방</b> · <span data-f="group"></span></div>
+<div>대화 수 <b>—</b> · 참여 인원 <b>—</b></div>
+</div>
+</article>
+</template>
+
+<script src="assets/common.js"></script>
+<script src="assets/main.js"></script>
+</body>
+</html>

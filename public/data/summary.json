@@ -1,0 +1,124 @@
+{
+ "generated_at": "2026-12-04T04:36:20+09:00",
+ "confirmed_date": "2026-12-03",
+ "kols": [
+  {
+   "name": "취미생활방",
+   "channel": "enjoymyhobby",
+   "channel_url": "https://t.me/enjoymyhobby",
+   "title": "취미생활방  📮",
+   "photo": "photos/enjoymyhobby.jpg",
+   "twitter": "CryptoMyhobby",
+   "twitter_url": "https://x.com/CryptoMyhobby",
+   "group_status": "미확인",
+   "subscribers": 48500,
+   "error": null,
+   "days": [
+    {
+     "date": "2026-11-30",
+     "posts": 21,
+     "forwarded": 2,
+     "views": 70890,
+     "avg_views": 3376,
+     "reactions": 43,
+     "partial": false
+    },
+    {
+     "date": "2026-12-01",
+     "posts": 19,
+     "forwarded": 2,
+     "views": 51120,
+     "avg_views": 2691,
+     "reactions": 45,
+     "partial": false
+    },
+    {
+     "date": "2026-12-02",
+     "posts": 32,
+     "forwarded": 7,
+     "views": 86450,
+     "avg_views": 2702,
+     "reactions": 74,
+     "partial": false
+    },
+    {
+     "date": "2026-12-03",
+     "posts": 29,
+     "forwarded": 5,
+     "views": 82790,
+     "avg_views": 2855,
+     "reactions": 108,
+     "partial": false
+    },
+    {
+     "date": "2026-12-04",
+     "posts": 4,
+     "forwarded": 0,
+     "views": 5268,
+     "avg_views": 1317,
+     "reactions": 11,
+     "partial": true
+    }
+   ]
+  },
+  {
+   "name": "코인같이투자",
+   "channel": "WeCryptoTogether",
+   "channel_url": "https://t.me/WeCryptoTogether",
+   "title": "코인같이투자 정보 에어드랍  🦋",
+   "photo": "photos/WeCryptoTogether.jpg",
+   "twitter": null,
+   "twitter_url": null,
+   "group_status": "비공개",
+   "subscribers": 47800,
+   "error": null,
+   "days": [
+    {
+     "date": "2026-11-30",
+     "posts": 25,
+     "forwarded": 8,
+     "views": 83270,
+     "avg_views": 3331,
+     "reactions": 76,
+     "partial": false
+    },
+    {
+     "date": "2026-12-01",
+     "posts": 32,
+     "forwarded": 14,
+     "views": 98880,
+     "avg_views": 3090,
+     "reactions": 163,
+     "partial": false
+    },
+    {
+     "date": "2026-12-02",
+     "posts": 62,
+     "forwarded": 15,
+     "views": 198800,
+     "avg_views": 3206,
+     "reactions": 255,
+     "partial": false
+    },
+    {
+     "date": "2026-12-03",
+     "posts": 102,
+     "forwarded": 43,
+     "views": 276330,
+     "avg_views": 2709,
+     "reactions": 207,
+     "partial": false
+    },
+    {
+     "date": "2026-12-04",
+     "posts": 16,
+     "forwarded": 5,
+     "views": 20857,
+     "avg_views": 1304,
+     "reactions": 9,
+     "partial": true
+    }
+   ]
+  }
+ ]
+}
