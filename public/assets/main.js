@@ -18,12 +18,21 @@
     return row.cur ? row.cur[key] : null;
   }
 
-  /* 선택한 기준으로 내림차순 정렬하고 순위를 매긴다. 값이 없는 KOL은 맨 뒤 */
+  /* 기간의 일부만 수집돼, 다 수집된 곳과 합계를 나란히 견줄 수 없는 값인지 */
+  function partial(row, key) {
+    if (key === 'subscribers') return false;
+    var sum = key === 'group' ? row.group : row.cur;
+    return !!sum && !sum.full;
+  }
+
+  /* 선택한 기준으로 내림차순 정렬하고 순위를 매긴다.
+     기간의 일부만 수집된 KOL은 다 수집된 KOL 뒤에, 값이 없는 KOL은 맨 뒤에 둔다 */
   function rank(rows, key) {
     var sorted = rows.slice().sort(function (a, b) {
       var va = sortValue(a, key), vb = sortValue(b, key);
       var ha = va !== null && va !== undefined, hb = vb !== null && vb !== undefined;
       if (ha !== hb) return ha ? -1 : 1;
+      if (ha && partial(a, key) !== partial(b, key)) return partial(a, key) ? 1 : -1;
       if (ha && va !== vb) return vb - va;
       return a.kol.name.localeCompare(b.kol.name, 'ko');
     });
@@ -88,7 +97,13 @@
     if (g) {
       f.groupMsgs.textContent = K.num(g.messages);
       f.groupPeople.textContent = K.num(g.people);
-      if (!g.full) f.groupMsgs.parentNode.title = '이 기간 가운데 수집된 ' + g.covered + '일의 값입니다.';
+      if (g.full) f.groupDays.remove();
+      else {
+        f.groupDays.textContent = ' · ' + g.covered + '일치';
+        f.groupDays.title = '이 기간 가운데 수집된 ' + g.covered + '일의 값입니다.';
+      }
+    } else {
+      f.groupDays.remove();
     }
 
     if (kol.error) node.appendChild(K.el('div', 'card-error', '수집 문제: ' + kol.error));
@@ -111,6 +126,9 @@
       b.addEventListener('click', function () {
         state.page = page;
         render();
+        /* 버튼을 새로 그리므로, 키보드로 넘기던 사람이 자리를 잃지 않게 현재 쪽 버튼에 초점을 돌려준다 */
+        var now = pager.querySelector('[aria-current]');
+        if (now) now.focus({ preventScroll: true });
         document.querySelector('.toolbar').scrollIntoView();
       });
     }

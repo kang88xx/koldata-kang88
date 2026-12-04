@@ -197,11 +197,14 @@ def read_csv(path):
 
 
 def write_csv(path, fields, rows):
+    # 임시 파일에 다 쓴 뒤 바꿔치기해, 쓰는 도중 멈춰도 기존 파일이 잘리지 않게 한다
     path.parent.mkdir(parents=True, exist_ok=True)
-    with open(path, 'w', newline='', encoding='utf-8') as f:
+    tmp = path.with_name(path.name + '.tmp')
+    with open(tmp, 'w', newline='', encoding='utf-8') as f:
         writer = csv.DictWriter(f, fieldnames=fields, extrasaction='ignore')
         writer.writeheader()
         writer.writerows(rows)
+    tmp.replace(path)
 
 
 def save_photo(channel, url):
@@ -255,6 +258,16 @@ class PostStore:
                 return path.stem
         return None
 
+    def last_id(self, channel, before):
+        """before 보다 앞선 날짜 파일에서 이 채널의 가장 최근 글 번호 (기록이 없으면 None)"""
+        for path in sorted(POSTS_DIR.glob('*.csv'), reverse=True):
+            if path.stem >= before:
+                continue
+            ids = [post_id for (ch, post_id) in self.day(path.stem) if ch == channel]
+            if ids:
+                return max(ids)
+        return None
+
     def save(self):
         for date in sorted(self.dirty):
             rows = sorted(self.days[date].values(),
@@ -272,6 +285,25 @@ def aggregate(rows):
             day['views'] += int(row['views'])
             day['viewed'] += 1
     return day
+
+
+def rebuild_daily(store, daily, starts, before):
+    """starts 의 채널마다 그 시작일부터 before 직전까지의 날짜별 집계를 저장된 글에서 다시 만든다."""
+    if not starts:
+        return
+    for key in [k for k in daily if k[0] in starts and starts[k[0]] <= k[1] < before]:
+        del daily[key]
+    first = min(starts.values())
+    for path in sorted(POSTS_DIR.glob('*.csv')):
+        date = path.stem
+        if not first <= date < before:
+            continue
+        per_channel = {}
+        for (channel, _), row in store.day(date).items():
+            if channel in starts and date >= starts[channel]:
+                per_channel.setdefault(channel, []).append(row)
+        for channel, rows in per_channel.items():
+            daily[(channel, date)] = dict(aggregate(rows), channel=channel, date=date)
 
 
 def main():
@@ -309,6 +341,7 @@ def main():
     subs = {(r['date'], r['channel']): r for r in read_csv(SUBS_CSV)}
     coverage_rows = read_csv(COVERAGE_CSV)
     coverage = {r['channel']: r['complete_from'] for r in coverage_rows}
+    old_coverage = dict(coverage)
     collected_at = {r['channel']: r['collected_at'] for r in coverage_rows if r.get('collected_at')}
     cutoff = midnight - dt.timedelta(days=lookback)
     recent_cutoff = midnight - dt.timedelta(days=LOOKBACK_DAYS)
@@ -325,9 +358,14 @@ def main():
             continue
         # 과거를 채울 때, 이미 그 날짜까지 읽어 둔 채널은 평소처럼 최근만 읽는다 (중간에 끊겨 다시 돌릴 때를 위해)
         filled = coverage.get(channel, '9999') <= cutoff.date().isoformat()
+        # 최근에 글이 없던 채널은 더 오래된 기록에서 마지막 글 번호를 찾는다.
+        # 못 찾은 채 읽으면 처음 읽는 채널로 여겨 온전한 시작일이 뒤로 밀린다.
+        last_known = known_max.get(channel)
+        if last_known is None and channel in coverage:
+            last_known = store.last_id(channel, window[0])
         jobs.append((entry, {'channel': channel,
                              'cutoff': recent_cutoff if filled else cutoff,
-                             'known_max': known_max.get(channel),
+                             'known_max': last_known,
                              'max_pages': MAX_PAGES if filled else max_pages,
                              'has_photo': entry['has_photo']}))
 
@@ -403,6 +441,10 @@ def main():
                 daily[(channel, date)] = dict(aggregate(rows), channel=channel, date=date)
             else:
                 daily.pop((channel, date), None)
+    # 이번에 온전한 시작일이 앞당겨진 채널은, 읽어 둔 기간보다 앞선 날짜도 저장된 글에서 집계한다
+    early = {ch: day for ch, day in coverage.items()
+             if day < window[0] and day < old_coverage.get(ch, '9999')}
+    rebuild_daily(store, daily, early, window[0])
     write_csv(DAILY_CSV, DAILY_FIELDS,
               sorted(daily.values(), key=lambda r: (r['channel'], r['date'])))
     daily_by_channel = {}
@@ -502,8 +544,10 @@ def main():
         'kols': summary_kols,
     }
     SUMMARY_JSON.parent.mkdir(parents=True, exist_ok=True)
-    SUMMARY_JSON.write_text(
+    tmp = SUMMARY_JSON.with_name(SUMMARY_JSON.name + '.tmp')
+    tmp.write_text(
         json.dumps(summary, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8')
+    tmp.replace(SUMMARY_JSON)
     print(f'집계 저장: 채널 {ok_count}/{len(entries)}개 성공, '
           f'확정일 {summary["confirmed_date"]}')
 

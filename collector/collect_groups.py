@@ -171,6 +171,11 @@ def main():
                 row['error'] = f'읽지 못함 ({type(exc).__name__})'
                 print(f'[실패] @{channel}: {type(exc).__name__}', flush=True)
                 continue
+            except OSError as exc:
+                # 인터넷이 끊기면 남은 방도 읽을 수 없으므로 멈춘다. 여기까지 읽은 것은 아래에서 저장된다
+                row['error'] = '인터넷 연결 문제로 읽지 못함'
+                print(f'[중단] 연결 문제({type(exc).__name__})로 여기서 멈춥니다.', flush=True)
+                break
 
             # 이번에 읽은 기간의 기록을 새로 센 값으로 바꾼다
             day = start
