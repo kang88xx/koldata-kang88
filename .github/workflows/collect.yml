@@ -7,6 +7,10 @@ on:
     - cron: '17 0,4,9,14 * * *'
     # 한국 시간 00:10 전일 마감 수집
     - cron: '10 15 * * *'
+  # 로그인된 PC가 그룹방 집계를 올리면 바로 이어서 돌아 사이트에 반영한다
+  push:
+    branches: [main]
+    paths: ['data/groups_daily.csv']
   workflow_dispatch:
 
 permissions:

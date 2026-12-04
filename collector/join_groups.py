@@ -1,0 +1,274 @@
+#!/usr/bin/env python3
+"""주간 조회수 상위 채널의 그룹방에 수집 계정으로 들어가고, 텔레그램 폴더 하나로 묶는다.
+
+필요할 때 한 번씩 손으로 돌린다 (자동 실행 아님):
+    ~/.kol-telegram/venv/bin/python collector/join_groups.py --top 50           # 무엇을 할지 보기만
+    ~/.kol-telegram/venv/bin/python collector/join_groups.py --top 50 --apply   # 실제로 들어가기
+
+하는 일
+  - 채널마다 그룹방을 찾는다: data/kols.csv 의 group_url, 없으면 채널에 연결된 대화방
+  - 아직 들어가 있지 않은 방에 들어간다. 승인이 필요한 방은 입장 신청만 해 둔다
+  - 들어가 있는 방을 '그룹방수집' 폴더에 넣는다
+  - 새로 찾은 공개 그룹방 주소는 data/kols.csv 에 적는다 (주소가 없는 연결방은 '비공개'로 표시)
+
+하지 않는 일
+  - 글을 쓰지 않는다. 방에 들어갈 때 인증 봇이 버튼을 누르라고 해도 누르지 않는다
+  - 텔레그램이 속도를 늦추라고 하거나(대기 요청) 평소와 다른 오류가 나면 그 자리에서 멈춘다.
+    다시 시도하지 않으며, 한 번에 들어가는 방 수와 간격도 일부러 느리게 잡아 두었다
+
+누가 어느 방에 들어갔는지는 저장소에 남기지 않는다. 진행 기록은 ~/.kol-telegram/join_log.json 에만 둔다.
+"""
+import argparse
+import csv
+import datetime as dt
+import json
+import random
+import sys
+import time
+from pathlib import Path
+
+import collect_groups as g
+
+SUMMARY_JSON = g.ROOT / 'public' / 'data' / 'summary.json'
+JOIN_LOG = g.HOME / 'join_log.json'
+FOLDER_TITLE = '그룹방수집'
+READ_PAUSE = 2.0          # 채널 하나를 살펴본 뒤 쉬는 시간(초)
+JOIN_PAUSE = (150, 270)   # 방 하나에 들어간 뒤 쉬는 시간(초) 범위
+MAX_JOINS = 15            # 한 번 실행에서 들어가는 방 수의 상한
+FOLDER_LIMIT = 100        # 폴더 하나에 넣을 수 있는 대화 수
+
+
+class Stop(Exception):
+    """텔레그램이 제지할 조짐이 보여 멈춘다."""
+
+
+def weekly_top(count):
+    """확정일까지 7일 동안의 총 조회수가 큰 채널부터 count 개"""
+    data = json.loads(SUMMARY_JSON.read_text(encoding='utf-8'))
+    listed = {(r.get('channel') or '').strip().lstrip('@'): r for r in g.read_csv(g.KOLS_CSV)}
+    end = dt.date.fromisoformat(data['confirmed_date'])
+    first = end - dt.timedelta(days=6)
+    ranked = []
+    for kol in data['kols']:
+        series = kol.get('series')
+        if kol['channel'] not in listed or not series:
+            continue
+        start = dt.date.fromisoformat(series['start'])
+        views = 0
+        for i, value in enumerate(series['views']):
+            if first <= start + dt.timedelta(days=i) <= end:
+                views += value
+        ranked.append((views, kol['channel']))
+    ranked.sort(reverse=True)
+    return [(channel, views, listed[channel]) for views, channel in ranked[:count]]
+
+
+def survey(client, channel, row, functions, types):
+    """채널의 그룹방을 찾고 계정이 들어가 있는지 본다. 읽기만 한다."""
+    found = {'channel': channel, 'chat': None, 'invite': None, 'member': False,
+             'approval': False, 'public_name': None, 'source': '', 'problem': None}
+    url = (row.get('group_url') or '').strip()
+    match = g.GROUP_URL_RE.match(url) if url else None
+    if match and match.group('invite'):
+        found['source'] = '초대 링크'
+        found['invite'] = match.group('invite')
+        invite = client(functions.messages.CheckChatInviteRequest(found['invite']))
+        if isinstance(invite, types.ChatInviteAlready):
+            found['chat'], found['member'] = invite.chat, True
+        else:
+            found['approval'] = bool(getattr(invite, 'request_needed', False))
+        return found
+    if match:
+        found['source'] = '확인된 주소'
+        chat = client.get_entity(match.group('name'))
+    else:
+        found['source'] = '연결된 대화방'
+        entity = client.get_entity(channel)
+        full = client(functions.channels.GetFullChannelRequest(entity))
+        linked = full.full_chat.linked_chat_id
+        chat = next((c for c in full.chats if c.id == linked), None) if linked else None
+        if chat is None:
+            found['problem'] = '연결된 대화방 없음'
+            return found
+    if not isinstance(chat, types.Channel) or not chat.megagroup:
+        found['problem'] = '대화방이 아님'
+        return found
+    found['chat'] = chat
+    found['member'] = not chat.left
+    found['approval'] = bool(chat.join_request)
+    found['public_name'] = chat.username
+    return found
+
+
+def join(client, found, functions, errors):
+    """방 하나에 들어간다. 반환: '입장' | '신청' | 건너뛴 이유. 제지 조짐이면 Stop."""
+    try:
+        if found['invite']:
+            client(functions.messages.ImportChatInviteRequest(found['invite']))
+        else:
+            client(functions.channels.JoinChannelRequest(found['chat']))
+        return '입장'
+    except errors.InviteRequestSentError:
+        return '신청'
+    except errors.UserAlreadyParticipantError:
+        return '입장'
+    except errors.FloodWaitError as exc:
+        raise Stop(f'텔레그램이 {exc.seconds}초 기다리라고 함') from exc
+    except (errors.PeerFloodError, errors.ChannelsTooMuchError, errors.FrozenMethodInvalidError) as exc:
+        raise Stop(f'텔레그램이 계정을 제한하는 응답을 보냄 ({type(exc).__name__})') from exc
+    except (errors.UserBannedInChannelError, errors.ChannelPrivateError,
+            errors.InviteHashExpiredError, errors.InviteHashInvalidError) as exc:
+        return f'들어갈 수 없음 ({type(exc).__name__})'
+    except errors.RPCError as exc:
+        raise Stop(f'예상하지 못한 응답 ({type(exc).__name__})') from exc
+
+
+def update_folder(client, chats, functions, types, utils):
+    """들어가 있는 방들을 폴더에 넣는다. 반환: 폴더에 든 대화 수"""
+    result = client(functions.messages.GetDialogFiltersRequest())
+    filters = getattr(result, 'filters', result)
+    mine, used = None, set()
+    for item in filters:
+        if not isinstance(item, types.DialogFilter):
+            if hasattr(item, 'id'):
+                used.add(item.id)
+            continue
+        used.add(item.id)
+        if getattr(item.title, 'text', item.title) == FOLDER_TITLE:
+            mine = item
+    peers, seen = [], set()
+    for peer in (list(mine.include_peers) if mine else []) + [utils.get_input_peer(c) for c in chats]:
+        key = utils.get_peer_id(peer)
+        if key not in seen:
+            seen.add(key)
+            peers.append(peer)
+    peers = peers[:FOLDER_LIMIT]
+    if mine:
+        mine.include_peers = peers
+        folder = mine
+    else:
+        folder = types.DialogFilter(
+            id=next(i for i in range(2, 256) if i not in used),
+            title=types.TextWithEntities(text=FOLDER_TITLE, entities=[]),
+            pinned_peers=[], include_peers=peers, exclude_peers=[])
+    client(functions.messages.UpdateDialogFilterRequest(id=folder.id, filter=folder))
+    return len(peers)
+
+
+def save_urls(found_list):
+    """새로 찾은 그룹방을 kols.csv 에 적는다. 반환: 바뀐 행 수"""
+    with open(g.KOLS_CSV, newline='', encoding='utf-8-sig') as f:
+        reader = csv.DictReader(f)
+        fields, rows = reader.fieldnames, list(reader)
+    by_channel = {f['channel']: f for f in found_list if f['source'] == '연결된 대화방' and f['chat']}
+    changed = 0
+    for row in rows:
+        found = by_channel.get((row.get('channel') or '').strip().lstrip('@'))
+        if not found or (row.get('group_url') or '').strip():
+            continue
+        if found['public_name']:
+            row['group_url'], row['group_status'] = f'https://t.me/{found["public_name"]}', '확인'
+        elif row.get('group_status') != '비공개':
+            row['group_status'] = '비공개'
+        else:
+            continue
+        changed += 1
+    if changed:
+        tmp = g.KOLS_CSV.with_suffix('.tmp')
+        with open(tmp, 'w', newline='', encoding='utf-8') as f:
+            writer = csv.DictWriter(f, fieldnames=fields, lineterminator='\n')
+            writer.writeheader()
+            writer.writerows(rows)
+        tmp.replace(g.KOLS_CSV)
+    return changed
+
+
+def main():
+    parser = argparse.ArgumentParser(description='상위 채널의 그룹방에 들어가 폴더로 묶기')
+    parser.add_argument('--top', type=int, default=50, metavar='개수', help='주간 총 조회수 상위 몇 개 채널까지 볼지')
+    parser.add_argument('--apply', action='store_true', help='실제로 들어간다 (없으면 살펴보기만)')
+    args = parser.parse_args()
+
+    from telethon import errors, functions, types, utils
+    from telethon.sync import TelegramClient
+    config = json.loads((g.HOME / 'config.json').read_text(encoding='utf-8'))
+    log = json.loads(JOIN_LOG.read_text(encoding='utf-8')) if JOIN_LOG.exists() else {}
+
+    client = TelegramClient(str(g.HOME / 'kol'), config['api_id'], config['api_hash'])
+    client.flood_sleep_threshold = 0  # 대기 요청을 알아서 기다리지 않고 바로 알린다
+    client.connect()
+    if not client.is_user_authorized():
+        sys.exit('로그인이 풀렸습니다. collector/telegram_login.py 를 다시 실행해 주세요.')
+
+    found_list, joined, requested, stopped = [], 0, 0, None
+    try:
+        for rank, (channel, views, row) in enumerate(weekly_top(args.top), 1):
+            try:
+                found = survey(client, channel, row, functions, types)
+            except errors.FloodWaitError as exc:
+                stopped = f'살펴보는 중 텔레그램이 {exc.seconds}초 기다리라고 함'
+                break
+            except (errors.RPCError, ValueError) as exc:
+                found = {'channel': channel, 'chat': None, 'invite': None, 'member': False, 'approval': False,
+                         'public_name': None, 'source': '', 'problem': f'찾지 못함 ({type(exc).__name__})'}
+            found_list.append(found)
+            if found['problem']:
+                state = found['problem']
+            elif found['member']:
+                state = '이미 들어가 있음'
+            elif log.get(channel, {}).get('result') == '신청':
+                state = '입장 신청해 둠 (승인 대기)'
+            else:
+                state = '들어갈 대상' + (' (승인 필요)' if found['approval'] else '')
+            found['state'] = state
+            print(f'{rank:>2}. @{channel} 주간 조회수 {views:,} | {found["source"] or "-"} | '
+                  f'{"공개" if found["public_name"] else "비공개" if found["chat"] is not None or found["invite"] else "-"} | {state}',
+                  flush=True)
+            time.sleep(READ_PAUSE)
+
+        targets = [f for f in found_list if f['state'].startswith('들어갈 대상')]
+        print(f'\n살펴본 채널 {len(found_list)}개: 그룹방 있음 {sum(1 for f in found_list if not f["problem"])}, '
+              f'이미 들어가 있음 {sum(1 for f in found_list if f["member"])}, 들어갈 대상 {len(targets)}', flush=True)
+
+        if args.apply and not stopped:
+            for i, found in enumerate(targets[:MAX_JOINS]):
+                try:
+                    result = join(client, found, functions, errors)
+                except Stop as exc:
+                    stopped = f'@{found["channel"]} 에서 멈춤: {exc}'
+                    break
+                log[found['channel']] = {'result': result, 'at': dt.datetime.now(g.KST).isoformat(timespec='seconds')}
+                JOIN_LOG.write_text(json.dumps(log, ensure_ascii=False), encoding='utf-8')
+                JOIN_LOG.chmod(0o600)
+                if result == '입장':
+                    found['member'] = True
+                    joined += 1
+                elif result == '신청':
+                    requested += 1
+                print(f'[{result}] @{found["channel"]}', flush=True)
+                if i < len(targets[:MAX_JOINS]) - 1:
+                    time.sleep(random.uniform(*JOIN_PAUSE))
+            if len(targets) > MAX_JOINS and not stopped:
+                print(f'한 번에 {MAX_JOINS}개까지만 들어갑니다. 남은 {len(targets) - MAX_JOINS}개는 다음 실행에서.')
+
+        if args.apply:
+            members = [f['chat'] for f in found_list if f['member'] and f['chat'] is not None]
+            if members and not stopped:
+                try:
+                    size = update_folder(client, members, functions, types, utils)
+                    print(f"'{FOLDER_TITLE}' 폴더에 든 방 {size}개")
+                except errors.RPCError as exc:
+                    print(f'폴더를 만들지 못함 ({type(exc).__name__})')
+            changed = save_urls(found_list)
+            print(f'kols.csv 에 새로 적은 그룹방 {changed}개')
+    finally:
+        client.disconnect()
+    if args.apply:
+        print(f'입장 {joined}개, 입장 신청 {requested}개')
+    if stopped:
+        print(f'[중단] {stopped}')
+        sys.exit(3)
+
+
+if __name__ == '__main__':
+    main()

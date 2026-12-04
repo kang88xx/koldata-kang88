@@ -15,6 +15,7 @@
 | `data/daily.csv` | 채널별·날짜별 집계(게시 수, 전달 글, 조회수, 반응). 주·월·3개월 실적은 이 표를 더해 냅니다. |
 | `data/groups_daily.csv`, `data/groups.csv` | 그룹방별·날짜별 대화 수와 참여 인원, 그룹방별 수집 상태. |
 | `collector/collect_groups.py`, `collector/telegram_login.py` | 그룹방 수집기와 텔레그램 로그인 스크립트. |
+| `collector/run_groups.sh`, `collector/register_task.ps1`, `collector/join_groups.py` | 그룹방 수집 자동 실행, 그 예약 등록, 그룹방 입장 스크립트. |
 | `public/` | 사이트 파일. `public/data/summary.json` 이 화면에 쓰이는 일별 집계입니다. |
 | `.github/workflows/collect.yml` | 자동 수집 일정. |
 
@@ -64,8 +65,20 @@ python3 collector/collect.py --backfill 92
    ~/.kol-telegram/venv/bin/python collector/collect_groups.py
    ```
 
+4. 매일 자동으로 돌리려면 윈도우 작업 스케줄러에 등록합니다(한 번만). 매일 00:20 에 돌고, 그때 PC가 꺼져 있었으면 다음에 켰을 때 밀린 날짜까지 읽어 저장소에 올립니다. 올라가면 채널 수집이 이어서 돌아 사이트에 반영됩니다.
+   ```
+   git clone git@github.com:kang88xx/koldata-kang88.git ~/.kol-telegram/repo     (WSL 에서, 자동 실행 전용 사본)
+   powershell -NoProfile -ExecutionPolicy Bypass -File collector\register_task.ps1   (윈도우에서)
+   ```
+   실행 기록은 `~/.kol-telegram/groups.log` 에 남습니다.
+5. 그룹방에 계정을 들여보내려면 `collector/join_groups.py` 를 씁니다. 주간 총 조회수 상위 채널의 그룹방을 찾아 들어가고(승인이 필요한 방은 신청만), 텔레그램의 '그룹방수집' 폴더에 모읍니다. 글은 쓰지 않으며, 텔레그램이 속도를 늦추라고 하면 바로 멈춥니다.
+   ```
+   ~/.kol-telegram/venv/bin/python collector/join_groups.py --top 50           (무엇을 할지 보기만)
+   ~/.kol-telegram/venv/bin/python collector/join_groups.py --top 50 --apply
+   ```
+
 - 저장하는 것은 날짜별 개수뿐입니다. 대화 내용과 참여자가 누구인지는 저장하지 않습니다.
 - 대화 수는 사람이 쓴 메시지 수입니다. 입장·퇴장 알림, 봇이 쓴 글, 연결된 채널의 글이 자동으로 넘어온 것은 뺍니다.
 - 참여 인원은 그날 한 번이라도 글을 쓴 사람 수입니다. 주·월·3개월에서는 하루 평균으로 보여 줍니다(누가 썼는지 저장하지 않아 여러 날의 중복 없는 인원은 셀 수 없습니다).
-- 읽기만 합니다. 초대 링크로만 들어가는 방은 계정이 이미 들어가 있을 때만 읽습니다.
+- 수집기는 읽기만 합니다. 초대 링크로만 들어가는 방과 주소가 없는 비공개 방(`group_status` 가 `비공개`)은 계정이 이미 들어가 있을 때만 읽습니다.
 - 처음 읽는 방은 8일 전부터 읽습니다. 더 길게 채우려면 `--days 30 --refill` 처럼 줍니다.

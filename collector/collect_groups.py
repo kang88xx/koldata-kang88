@@ -6,7 +6,8 @@
 
 먼저 collector/telegram_login.py 로 한 번 로그인해 두어야 한다.
 
-  - data/kols.csv           group_url 이 적힌 KOL 의 그룹방만 읽는다
+  - data/kols.csv           group_url 이 적힌 KOL 의 그룹방을 읽는다. 주소가 없어도 group_status 가
+                            '비공개' 면 채널에 연결된 대화방을 찾아, 계정이 들어가 있을 때 읽는다
   - data/groups_daily.csv   그룹방별·날짜별 대화 수와 참여 인원
   - data/groups.csv         그룹방별 수집 상태 (빠짐없이 읽기 시작한 날짜, 마지막 수집 시각, 문제)
 
@@ -59,6 +60,18 @@ def write_csv(path, fields, rows):
         writer.writeheader()
         writer.writerows(rows)
     tmp.replace(path)
+
+
+def find_linked(client, channel, functions, types):
+    """주소가 없는 그룹방: 채널에 연결된 대화방을 찾는다. 반환: (그룹방, 문제 설명)"""
+    full = client(functions.channels.GetFullChannelRequest(client.get_entity(channel)))
+    linked = full.full_chat.linked_chat_id
+    chat = next((c for c in full.chats if c.id == linked), None) if linked else None
+    if not isinstance(chat, types.Channel) or not chat.megagroup:
+        return None, '채널에 연결된 대화방이 없음'
+    if chat.left:
+        return None, '비공개 방이라 수집 계정이 먼저 들어가 있어야 함'
+    return chat, None
 
 
 def find_group(client, url, functions, types):
@@ -129,7 +142,8 @@ def main():
     for row in read_csv(KOLS_CSV):
         channel = (row.get('channel') or '').strip().lstrip('@')
         url = (row.get('group_url') or '').strip()
-        if channel and url and (not args.only or args.only.lower() == channel.lower()):
+        private = not url and (row.get('group_status') or '').strip() == '비공개'
+        if channel and (url or private) and (not args.only or args.only.lower() == channel.lower()):
             targets.append((channel, url))
     if not targets:
         sys.exit('읽을 그룹방이 없습니다. data/kols.csv 의 group_url 을 확인해 주세요.')
@@ -157,7 +171,8 @@ def main():
                     start, fresh = last, False
             since = dt.datetime.combine(start, dt.time(), KST)
             try:
-                chat, problem = find_group(client, url, functions, types)
+                chat, problem = (find_group(client, url, functions, types) if url
+                                 else find_linked(client, channel, functions, types))
                 if problem:
                     row['error'] = problem
                     print(f'[건너뜀] @{channel}: {problem}', flush=True)

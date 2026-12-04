@@ -501,7 +501,9 @@ def main():
         # 그룹방 대화 수: 수집해 둔 날짜별 집계를 그대로 싣는다 (마지막으로 수집한 날은 '집계 중')
         group, group_partial = None, None
         state = group_state.get(channel) or {}
-        if group_url and state.get('complete_from') and state.get('collected_at'):
+        # 주소가 없는 비공개 방도 수집 계정이 들어가 있으면 집계가 있다
+        if ((group_url or group_status == '비공개')
+                and state.get('complete_from') and state.get('collected_at')):
             g_rows = group_daily.get(channel, {})
             g_last = dt.date.fromisoformat(state['collected_at'][:10])
             g_start = max(dt.date.fromisoformat(state['complete_from']), history_start)
