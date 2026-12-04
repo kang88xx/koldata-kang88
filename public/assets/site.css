@@ -1,14 +1,18 @@
 :root {
-  --bg: #F6F7F9;
+  --font: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', system-ui, sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --bg: #FFFFFF;
   --card: #FFFFFF;
   --ink: #14181F;
   --muted: #5B6472;
-  --line: #E2E6EC;
+  --line: #E3E6EC;
   --line-strong: #C9D0D9;
   --dash: #AEB7C2;
   --chip: #EEF1F4;
-  --accent: #0F766E;
-  --accent-dark: #0B5A54;
+  --accent: #14183B;
+  --accent-dark: #2A3390;
+  --grid: #EEF0F4;
+  --notch: polygon(0 3px, 3px 3px, 3px 0, calc(100% - 3px) 0, calc(100% - 3px) 3px, 100% 3px, 100% calc(100% - 3px), calc(100% - 3px) calc(100% - 3px), calc(100% - 3px) 100%, 3px 100%, 3px calc(100% - 3px), 0 calc(100% - 3px));
   --up: #B42318;
   --down: #1D4FB8;
 }
@@ -18,9 +22,14 @@
 body {
   margin: 0;
   min-height: 100vh;
-  background: var(--bg);
+  background-color: var(--bg);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 24px 24px;
   color: var(--ink);
-  font-family: 'Noto Sans KR', system-ui, sans-serif;
+  font-family: var(--font);
+  letter-spacing: -0.005em;
   font-size: 14px;
   line-height: 1.5;
 }
@@ -38,7 +47,7 @@ a:focus-visible, input:focus-visible, select:focus-visible {
   max-width: 1440px;
   margin: 0 auto;
   padding: 0 40px;
-  min-height: 64px;
+  min-height: 40px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -46,15 +55,17 @@ a:focus-visible, input:focus-visible, select:focus-visible {
   gap: 8px 32px;
 }
 .brand {
-  font-family: 'Space Grotesk', 'Noto Sans KR', sans-serif;
-  font-weight: 700;
+  font-family: var(--font);
+  font-weight: 800;
   font-size: 18px;
+  letter-spacing: -0.03em;
   color: var(--ink);
   text-decoration: none;
   padding: 10px 0;
 }
 .brand:hover { color: var(--ink); }
-.status { font-size: 13px; color: var(--muted); }
+.status { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+.dots { display: block; width: 100%; height: 24px; }
 
 /* 본문 */
 .page {
@@ -73,23 +84,29 @@ a:focus-visible, input:focus-visible, select:focus-visible {
   gap: 16px 32px;
 }
 .heading { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-h1 { margin: 0; font-size: 28px; line-height: 1.25; font-weight: 700; }
+h1 { margin: 0; font-size: 30px; line-height: 1.2; font-weight: 800; letter-spacing: -0.035em; }
 .sub { font-size: 14px; color: var(--muted); }
 .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .controls label {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 13px;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
   color: var(--muted);
 }
 .controls input, .controls select {
   height: 44px;
   padding: 0 12px;
   border: 1px solid var(--line-strong);
-  border-radius: 8px;
+  border-radius: 6px;
   background: var(--card);
   font: inherit;
+  font-size: 14px;
+  text-transform: none;
+  letter-spacing: 0;
   color: var(--ink);
 }
 .controls input { width: 200px; }
@@ -102,16 +119,18 @@ h1 { margin: 0; font-size: 28px; line-height: 1.25; font-weight: 700; }
   height: 42px;
   padding: 0 12px;
   border: 1px solid var(--line-strong);
-  border-radius: 8px;
+  border-radius: 6px;
   background: var(--card);
   font: inherit;
-  font-size: 14px;
+  font-family: var(--mono);
+  font-size: 13px;
   font-variant-numeric: tabular-nums;
   color: var(--ink);
   cursor: pointer;
 }
 .pager button:hover:not(:disabled):not(.current) { background: var(--chip); }
-.pager button.current { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 700; }
+.pager button.current { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 700; clip-path: var(--notch); }
+.pager button.current:focus-visible { clip-path: none; }
 .pager button:disabled { color: var(--dash); cursor: default; }
 .pager button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .pager .gap { color: var(--muted); padding: 0 2px; }
@@ -122,7 +141,7 @@ h1 { margin: 0; font-size: 28px; line-height: 1.25; font-weight: 700; }
   display: inline-flex;
   flex: none;
   border: 1px solid var(--line-strong);
-  border-radius: 8px;
+  border-radius: 6px;
   background: var(--card);
 }
 .seg button {
@@ -133,12 +152,13 @@ h1 { margin: 0; font-size: 28px; line-height: 1.25; font-weight: 700; }
   border-left: 1px solid var(--line-strong);
   background: transparent;
   font: inherit;
-  font-size: 14px;
+  font-family: var(--mono);
+  font-size: 13px;
   color: var(--muted);
   cursor: pointer;
 }
-.seg button:first-child { border-left: 0; border-radius: 7px 0 0 7px; }
-.seg button:last-child { border-radius: 0 7px 7px 0; }
+.seg button:first-child { border-left: 0; border-radius: 5px 0 0 5px; }
+.seg button:last-child { border-radius: 0 5px 5px 0; }
 .seg button:hover { background: var(--chip); color: var(--ink); }
 .seg button[aria-pressed="true"] { background: var(--accent); color: #fff; font-weight: 700; }
 .seg button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; position: relative; }
@@ -153,7 +173,7 @@ h1 { margin: 0; font-size: 28px; line-height: 1.25; font-weight: 700; }
 .card {
   background: var(--card);
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: 8px;
   padding: 10px 14px 12px;
   display: flex;
   flex-direction: column;
@@ -165,12 +185,13 @@ h1 { margin: 0; font-size: 28px; line-height: 1.25; font-weight: 700; }
   min-width: 28px;
   height: 28px;
   padding: 0 6px;
-  border-radius: 8px;
+  border-radius: 0;
+  clip-path: var(--notch);
   background: var(--chip);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-family: 'Space Grotesk', sans-serif;
+  font-family: var(--mono);
   font-weight: 700;
   font-size: 14px;
 }
@@ -192,7 +213,7 @@ h1 { margin: 0; font-size: 28px; line-height: 1.25; font-weight: 700; }
 }
 .photo-lg { width: 56px; height: 56px; }
 .card { cursor: pointer; }
-.card:hover { border-color: var(--line-strong); }
+.card:hover { border-color: var(--accent); }
 .name {
   border: 0;
   background: none;
@@ -223,7 +244,7 @@ h1 { margin: 0; font-size: 28px; line-height: 1.25; font-weight: 700; }
 .x-box {
   width: 28px;
   height: 28px;
-  border-radius: 8px;
+  border-radius: 6px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -240,7 +261,7 @@ h1 { margin: 0; font-size: 28px; line-height: 1.25; font-weight: 700; }
 }
 .metric { display: flex; flex-direction: column; min-width: 0; }
 .label { font-size: 11.5px; color: var(--muted); white-space: nowrap; }
-.value { font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.value { font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
 .delta { font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .up { color: var(--up); }
 .down { color: var(--down); }
@@ -270,13 +291,13 @@ html:has(dialog[open]) { overflow: hidden; }
   max-height: min(90vh, 920px);
   padding: 0;
   border: 0;
-  border-radius: 16px;
-  background: var(--bg);
+  border-radius: 10px;
+  background: #F6F7FA;
   color: var(--ink);
   box-shadow: 0 24px 64px rgba(20, 24, 31, 0.28);
   overflow: auto;
 }
-.detail::backdrop { background: rgba(20, 24, 31, 0.55); }
+.detail::backdrop { background: rgba(16, 20, 50, 0.55); }
 .d-head {
   position: sticky;
   top: 0;
@@ -288,7 +309,7 @@ html:has(dialog[open]) { overflow: hidden; }
   align-items: center;
   gap: 14px;
 }
-.d-head h2 { margin: 0; font-size: 20px; line-height: 1.3; }
+.d-head h2 { margin: 0; font-size: 20px; line-height: 1.3; font-weight: 800; letter-spacing: -0.03em; }
 .d-head [hidden] { display: none; }
 .sub a, .sub span { margin-right: 12px; display: inline-block; padding: 6px 0; }
 .d-close {
@@ -316,7 +337,7 @@ html:has(dialog[open]) { overflow: hidden; }
 .tile {
   background: var(--card);
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: 8px;
   padding: 10px 12px;
   min-height: 76px;
 }
@@ -329,7 +350,7 @@ html:has(dialog[open]) { overflow: hidden; }
   min-width: 0;
   background: var(--card);
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: 8px;
   padding: 14px 16px 12px;
 }
 .chart-wide { grid-column: 1 / -1; }
@@ -354,8 +375,8 @@ html:has(dialog[open]) { overflow: hidden; }
   height: 120px;
   border-bottom: 1px solid var(--line-strong);
   background:
-    linear-gradient(var(--line), var(--line)) top / 100% 1px no-repeat,
-    linear-gradient(var(--line), var(--line)) center / 100% 1px no-repeat;
+    linear-gradient(var(--grid), var(--grid)) top / 100% 1px no-repeat,
+    linear-gradient(var(--grid), var(--grid)) center / 100% 1px no-repeat;
 }
 .bars { position: absolute; inset: 0; display: flex; align-items: flex-end; }
 .slot {
@@ -371,10 +392,10 @@ html:has(dialog[open]) { overflow: hidden; }
   position: relative;
   width: 100%;
   max-width: 24px;
-  background: #0D9488;
-  border-radius: 4px 4px 0 0;
+  background: #1B2160;
+  border-radius: 2px 2px 0 0;
 }
-.slot:hover .bar { background: #0B7A70; }
+.slot:hover .bar { background: #3A46C4; }
 .bar-label {
   position: absolute;
   left: 50%;
@@ -413,7 +434,7 @@ html:has(dialog[open]) { overflow: hidden; }
 .table-wrap {
   background: var(--card);
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: 8px;
   overflow-x: auto;
 }
 .daily { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
@@ -429,7 +450,7 @@ html:has(dialog[open]) { overflow: hidden; }
   white-space: nowrap;
   border-top: 1px solid var(--line);
 }
-.daily thead th { border-top: 0; font-size: 12px; font-weight: 500; color: var(--muted); }
+.daily thead th { border-top: 0; font-family: var(--mono); font-size: 11.5px; font-weight: 500; color: var(--muted); }
 .daily th:first-child, .daily td:first-child { text-align: left; }
 .daily tbody th { font-weight: 500; }
 .daily .partial td, .daily .partial th { color: var(--muted); }
@@ -437,9 +458,11 @@ html:has(dialog[open]) { overflow: hidden; }
   display: inline-block;
   margin-left: 6px;
   padding: 0 6px;
-  border-radius: 6px;
+  border-radius: 0;
+  clip-path: polygon(0 2px, 2px 2px, 2px 0, calc(100% - 2px) 0, calc(100% - 2px) 2px, 100% 2px, 100% calc(100% - 2px), calc(100% - 2px) calc(100% - 2px), calc(100% - 2px) 100%, 2px 100%, 2px calc(100% - 2px), 0 calc(100% - 2px));
   background: var(--chip);
-  font-size: 11.5px;
+  font-family: var(--mono);
+  font-size: 11px;
   color: var(--muted);
 }
 

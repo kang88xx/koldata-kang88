@@ -206,3 +206,42 @@
     load: load, pick: pick, statusText: statusText, el: el, setDelta: setDelta
   };
 })();
+
+/* 머리글 도트 띠: 장식. 고정된 규칙(칸 위치만으로 정해지는 값)이라 매번 같은 모양이고 움직이지 않는다. */
+(function () {
+  var cv = document.getElementById('dots');
+  if (!cv || !cv.getContext) return;
+  var PITCH = 4, CELL = 3, ROWS = 6;
+  var NAVY = '#101A5E', BLUE = '#2F4BFF', YEL = '#FFD21F', RED = '#FF4A1C', LIME = '#C6F81E';
+  function rnd(a, b) {
+    var h = (a * 374761393 + b * 668265263 + 1274126177) | 0;
+    h = Math.imul(h ^ (h >>> 13), 1274126177);
+    return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+  }
+  function draw() {
+    var w = cv.clientWidth, h = ROWS * PITCH, dpr = window.devicePixelRatio || 1;
+    if (!w) return;
+    cv.width = Math.round(w * dpr);
+    cv.height = Math.round(h * dpr);
+    var g = cv.getContext('2d');
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.clearRect(0, 0, w, h);
+    var cols = Math.ceil(w / PITCH), hot = 0.3 * w / PITCH, reach = 0.32 * w / PITCH;
+    for (var c = 0; c < cols; c++) {
+      var fx = c / cols;
+      for (var r = 0; r < ROWS; r++) {
+        var keep = Math.min(1, 1.25 - fx * 1.25) * (1 - r * 0.09);
+        if (rnd(c, r) > keep) continue;
+        var d = Math.abs(c - hot) / reach, t = rnd(r + 91, c + 17), col;
+        if (d < 0.55) col = t < 0.42 ? YEL : t < 0.8 ? RED : t < 0.92 ? BLUE : LIME;
+        else if (d < 1.1) col = t < 0.3 ? YEL : t < 0.45 ? RED : t < 0.95 ? BLUE : LIME;
+        else col = t < 0.5 ? NAVY : t < 0.9 ? BLUE : t < 0.95 ? YEL : LIME;
+        g.fillStyle = col;
+        g.fillRect(c * PITCH, r * PITCH, CELL, CELL);
+      }
+    }
+  }
+  var timer;
+  draw();
+  window.addEventListener('resize', function () { clearTimeout(timer); timer = setTimeout(draw, 120); });
+})();

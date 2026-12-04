@@ -6,10 +6,20 @@
 <meta name="robots" content="noindex">
 <title>Korea KOL Index</title>
 <meta name="description" content="한국 KOL 텔레그램 채널의 일·주·월·3개월 게시 실적">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230F766E'/%3E%3Cpath d='M9 22V10m0 7l8-7m-5 4l6 8' stroke='%23fff' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<meta property="og:title" content="Korea KOL Index">
+<meta property="og:description" content="한국 KOL 텔레그램 채널의 일·주·월·3개월 게시 실적">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://koldata.kang88.io/">
+<meta property="og:image" content="https://koldata.kang88.io/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Space+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&display=swap">
 <link rel="stylesheet" href="assets/site.css">
 </head>
 <body>
@@ -18,6 +28,7 @@
 <a class="brand" href="./">Korea KOL Index</a>
 <div class="status" id="status" aria-live="polite">Loading</div>
 </div>
+<canvas class="dots" id="dots" aria-hidden="true"></canvas>
 </header>
 <main class="page">
 <div class="toolbar">
@@ -55,10 +66,10 @@
 <div class="photo photo-none" data-f="initial" aria-hidden="true"></div>
 <button type="button" class="name" data-f="name"></button>
 <a class="x" data-f="x" target="_blank" rel="noopener">
-<span class="x-box x-on"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M4 3l16 18"></path><path d="M20 3L4 21"></path></svg></span>
+<span class="x-box x-on"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"></path></svg></span>
 </a>
 <span class="x" data-f="nox" role="img" aria-label="X(트위터) 계정 미확인">
-<span class="x-box x-off"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M4 3l16 18"></path><path d="M20 3L4 21"></path></svg></span>
+<span class="x-box x-off"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"></path></svg></span>
 </span>
 </div>
 <div class="metrics">
