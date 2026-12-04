@@ -48,8 +48,8 @@
 
     f.rank.textContent = row.rank;
     f.rank.setAttribute('aria-label', row.rank + '위');
-    /* 순위 구간: 1위 / 2~3위 / 10위까지 / 30위까지 */
-    if (row.rank <= 3) node.classList.add('top3', row.rank === 1 ? 'r1' : 'r2');
+    /* 순위 구간: 1위 / 2위 / 3위 / 10위까지 / 30위까지 */
+    if (row.rank <= 3) node.classList.add('top3', 'r' + row.rank);
     else if (row.rank <= 10) node.classList.add('r10');
     else if (row.rank <= 30) node.classList.add('r30');
 
