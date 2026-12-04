@@ -1,4 +1,4 @@
-# KOL 트래커
+# Korea KOL Index
 
 한국 KOL의 텔레그램 채널 게시 실적을 날짜별로 모아 보여 주는 사이트입니다.
 주소: https://koldata.kang88.io

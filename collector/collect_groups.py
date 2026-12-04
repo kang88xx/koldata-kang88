@@ -62,6 +62,18 @@ def write_csv(path, fields, rows):
     tmp.replace(path)
 
 
+def hold_session():
+    """텔레그램 로그인 정보는 한 번에 한 프로그램만 쓸 수 있다. 다른 실행이 쓰는 중이면 끝낸다.
+    반환한 파일을 프로그램이 끝날 때까지 들고 있어야 한다."""
+    import fcntl
+    handle = open(HOME / 'session.lock', 'w')
+    try:
+        fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        sys.exit('텔레그램 계정을 쓰는 다른 실행이 돌고 있습니다. 끝난 뒤에 다시 실행해 주세요.')
+    return handle
+
+
 def find_linked(client, channel, functions, types):
     """주소가 없는 그룹방: 채널에 연결된 대화방을 찾는다. 반환: (그룹방, 문제 설명)"""
     full = client(functions.channels.GetFullChannelRequest(client.get_entity(channel)))
@@ -151,6 +163,7 @@ def main():
     state = {r['channel']: r for r in read_csv(STATE_CSV)}
     daily = {(r['channel'], r['date']): r for r in read_csv(DAILY_CSV)}
 
+    session = hold_session()  # noqa: F841 (끝날 때까지 들고 있는다)
     client = TelegramClient(str(HOME / 'kol'), config['api_id'], config['api_hash'])
     client.flood_sleep_threshold = 120  # 이 시간(초) 이하의 대기 요청은 알아서 기다린다
     client.connect()

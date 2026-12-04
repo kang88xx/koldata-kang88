@@ -13,5 +13,5 @@ $trigger = New-ScheduledTaskTrigger -Daily -At '00:20'
 $settings = New-ScheduledTaskSettingsSet -StartWhenAvailable -AllowStartIfOnBatteries `
     -DontStopIfGoingOnBatteries -MultipleInstances IgnoreNew -ExecutionTimeLimit (New-TimeSpan -Hours 3)
 Register-ScheduledTask -TaskName $name -Action $action -Trigger $trigger -Settings $settings `
-    -Description 'KOL 트래커: 텔레그램 그룹방의 날짜별 대화 수를 세어 저장소에 올린다.' -Force | Out-Null
+    -Description 'Korea KOL Index: 텔레그램 그룹방의 날짜별 대화 수를 세어 저장소에 올린다.' -Force | Out-Null
 Get-ScheduledTask -TaskName $name | Select-Object TaskName, State | Format-List

@@ -158,6 +158,8 @@ def update_folder(client, chats, functions, types, utils):
 def save_urls(found_list):
     """새로 찾은 그룹방을 kols.csv 에 적는다. 반환: 바뀐 행 수"""
     with open(g.KOLS_CSV, newline='', encoding='utf-8-sig') as f:
+        newline = '\r\n' if '\r\n' in f.readline() else '\n'  # 파일의 줄바꿈을 그대로 지킨다
+        f.seek(0)
         reader = csv.DictReader(f)
         fields, rows = reader.fieldnames, list(reader)
     by_channel = {f['channel']: f for f in found_list if f['source'] == '연결된 대화방' and f['chat']}
@@ -176,7 +178,7 @@ def save_urls(found_list):
     if changed:
         tmp = g.KOLS_CSV.with_suffix('.tmp')
         with open(tmp, 'w', newline='', encoding='utf-8') as f:
-            writer = csv.DictWriter(f, fieldnames=fields, lineterminator='\n')
+            writer = csv.DictWriter(f, fieldnames=fields, lineterminator=newline)
             writer.writeheader()
             writer.writerows(rows)
         tmp.replace(g.KOLS_CSV)
@@ -194,6 +196,7 @@ def main():
     config = json.loads((g.HOME / 'config.json').read_text(encoding='utf-8'))
     log = json.loads(JOIN_LOG.read_text(encoding='utf-8')) if JOIN_LOG.exists() else {}
 
+    session = g.hold_session()  # noqa: F841 (끝날 때까지 들고 있는다)
     client = TelegramClient(str(g.HOME / 'kol'), config['api_id'], config['api_hash'])
     client.flood_sleep_threshold = 0  # 대기 요청을 알아서 기다리지 않고 바로 알린다
     client.connect()
