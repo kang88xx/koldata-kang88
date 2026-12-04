@@ -207,32 +207,43 @@
   };
 })();
 
-/* 머리글 도트 띠: 장식. 고정된 규칙(칸 위치만으로 정해지는 값)이라 매번 같은 모양이고 움직이지 않는다. */
+/* 머리글 도트 띠: 장식. 칸 위치와 시간 단계만으로 정해지는 규칙이라 같은 시각에는 늘 같은 모양이다.
+   칸들이 제각기 다른 박자로 천천히 켜지고 꺼지며, 뜨거운 색 구간이 좌우로 느리게 오간다.
+   '움직임 줄이기'를 켠 사람에게는 멈춘 그림을 보여 주고, 탭이 가려져 있으면 쉰다. */
 (function () {
   var cv = document.getElementById('dots');
   if (!cv || !cv.getContext) return;
   var PITCH = 4, CELL = 3, ROWS = 6;
+  var STEP_MS = 150, HOLD = 26;  /* 한 단계의 길이, 칸 하나가 같은 상태로 머무는 단계 수 */
   var NAVY = '#101A5E', BLUE = '#2F4BFF', YEL = '#FFD21F', RED = '#FF4A1C', LIME = '#C6F81E';
+  var g = cv.getContext('2d'), w = 0, tick = 0;
   function rnd(a, b) {
     var h = (a * 374761393 + b * 668265263 + 1274126177) | 0;
     h = Math.imul(h ^ (h >>> 13), 1274126177);
     return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
   }
-  function draw() {
-    var w = cv.clientWidth, h = ROWS * PITCH, dpr = window.devicePixelRatio || 1;
+  function size() {
+    var dpr = window.devicePixelRatio || 1;
+    w = cv.clientWidth;
     if (!w) return;
     cv.width = Math.round(w * dpr);
-    cv.height = Math.round(h * dpr);
-    var g = cv.getContext('2d');
+    cv.height = Math.round(ROWS * PITCH * dpr);
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    g.clearRect(0, 0, w, h);
-    var cols = Math.ceil(w / PITCH), hot = 0.3 * w / PITCH, reach = 0.32 * w / PITCH;
+    paint();
+  }
+  function paint() {
+    if (!w) return;
+    g.clearRect(0, 0, w, ROWS * PITCH);
+    var cols = Math.ceil(w / PITCH), reach = 0.32 * cols;
+    var hot = (0.3 + 0.1 * Math.sin(tick / 55)) * cols;
     for (var c = 0; c < cols; c++) {
       var fx = c / cols;
       for (var r = 0; r < ROWS; r++) {
+        /* 칸마다 박자가 어긋나 있어 한꺼번에 바뀌지 않는다 */
+        var turn = Math.floor((tick + rnd(c * 3 + 1, r + 5) * HOLD) / HOLD);
         var keep = Math.min(1, 1.25 - fx * 1.25) * (1 - r * 0.09);
-        if (rnd(c, r) > keep) continue;
-        var d = Math.abs(c - hot) / reach, t = rnd(r + 91, c + 17), col;
+        if (rnd(c + turn * 131, r) > keep) continue;
+        var d = Math.abs(c - hot) / reach, t = rnd(r + 91 + turn * 17, c + 17), col;
         if (d < 0.55) col = t < 0.42 ? YEL : t < 0.8 ? RED : t < 0.92 ? BLUE : LIME;
         else if (d < 1.1) col = t < 0.3 ? YEL : t < 0.45 ? RED : t < 0.95 ? BLUE : LIME;
         else col = t < 0.5 ? NAVY : t < 0.9 ? BLUE : t < 0.95 ? YEL : LIME;
@@ -242,6 +253,12 @@
     }
   }
   var timer;
-  draw();
-  window.addEventListener('resize', function () { clearTimeout(timer); timer = setTimeout(draw, 120); });
+  size();
+  window.addEventListener('resize', function () { clearTimeout(timer); timer = setTimeout(size, 120); });
+  var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
+  setInterval(function () {
+    if (document.hidden || (still && still.matches)) return;
+    tick++;
+    paint();
+  }, STEP_MS);
 })();
