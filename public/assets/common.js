@@ -20,6 +20,13 @@
     return Number(p[1]) + '월 ' + Number(p[2]) + '일';
   }
 
+  /* '2026-12-03' → 'Dec 3' (화면 윗부분의 영어 표기용) */
+  var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  function enDate(iso) {
+    var p = iso.split('-');
+    return MONTHS[Number(p[1]) - 1] + ' ' + Number(p[2]);
+  }
+
   /* '2026-12-03' → '12/3' */
   function shortDate(iso) {
     var p = iso.split('-');
@@ -43,10 +50,10 @@
 
   /* 실적을 보는 기간. 모두 확정일에서 거슬러 올라가는 연속된 날들이다 */
   var PERIODS = [
-    { key: 'day', label: '일', days: 1, versus: '전일 대비' },
-    { key: 'week', label: '주', days: 7, versus: '이전 7일 대비' },
-    { key: 'month', label: '월', days: 30, versus: '이전 30일 대비' },
-    { key: 'quarter', label: '3개월', days: 91, versus: '이전 13주 대비' }
+    { key: 'day', label: '1D', name: '1 day', days: 1, versus: '전일 대비' },
+    { key: 'week', label: '1W', name: '1 week', days: 7, versus: '이전 7일 대비' },
+    { key: 'month', label: '1M', name: '1 month', days: 30, versus: '이전 30일 대비' },
+    { key: 'quarter', label: '3M', name: '3 months', days: 91, versus: '이전 13주 대비' }
   ];
   var current = PERIODS[0];
   var listeners = [];
@@ -63,10 +70,11 @@
   /* 기간 고르는 버튼 묶음을 box 안에 만든다 */
   function periodControl(box) {
     box.setAttribute('role', 'group');
-    box.setAttribute('aria-label', '실적 기간');
+    box.setAttribute('aria-label', 'Period');
     var buttons = PERIODS.map(function (p) {
       var b = el('button', '', p.label);
       b.type = 'button';
+      b.setAttribute('aria-label', p.name);
       b.dataset.period = p.key;
       b.addEventListener('click', function () { setPeriod(p.key); });
       box.appendChild(b);
@@ -85,6 +93,12 @@
   function rangeText(endIso, days) {
     if (days === 1) return longDate(endIso);
     return longDate(addDays(endIso, -(days - 1))) + ' ~ ' + longDate(endIso);
+  }
+
+  /* 'Dec 3' 또는 'Nov 27 – Dec 3' */
+  function rangeTextEn(endIso, days) {
+    if (days === 1) return enDate(endIso);
+    return enDate(addDays(endIso, -(days - 1))) + ' – ' + enDate(endIso);
   }
 
   function load() {
@@ -150,7 +164,7 @@
   }
 
   function statusText(data) {
-    return longDate(data.confirmed_date) + '까지 확정 · 수집 ' + stamp(data.generated_at);
+    return 'Confirmed through ' + enDate(data.confirmed_date) + ' · Updated ' + stamp(data.generated_at);
   }
 
   function el(tag, className, text) {
@@ -186,7 +200,7 @@
 
   window.KOL = {
     num: num, compact: compact, longDate: longDate, shortDate: shortDate, stamp: stamp,
-    addDays: addDays, rangeText: rangeText, period: period, onPeriod: onPeriod,
+    addDays: addDays, rangeText: rangeText, rangeTextEn: rangeTextEn, period: period, onPeriod: onPeriod,
     periodControl: periodControl, total: total, groupTotal: groupTotal, pickGroup: pickGroup,
     peopleLabel: peopleLabel,
     load: load, pick: pick, statusText: statusText, el: el, setDelta: setDelta

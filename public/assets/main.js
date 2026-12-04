@@ -200,8 +200,8 @@
           group: K.groupTotal(kol, data.confirmed_date, p.days) };
       });
       document.getElementById('counts').textContent =
-        K.rangeText(data.confirmed_date, p.days) + ' · 등록 KOL ' + data.kols.length +
-        ' · 채널 수집 ' + collected + ' · 그룹방 확인 ' + groups + ' · 그룹방 수집 ' + groupsRead;
+        K.rangeTextEn(data.confirmed_date, p.days) + ' · KOLs ' + data.kols.length +
+        ' · Channels tracked ' + collected + ' · Groups found ' + groups + ' · Groups tracked ' + groupsRead;
       render();
     }
     K.periodControl(document.getElementById('period'));
@@ -233,7 +233,7 @@
       K.openDetail(first, data, null);
     }
   }).catch(function () {
-    document.getElementById('status').textContent = '불러오기 실패';
+    document.getElementById('status').textContent = 'Failed to load';
     message.textContent = '데이터를 불러오지 못했습니다. 잠시 뒤 새로 고침해 주세요.';
     message.hidden = false;
   });
