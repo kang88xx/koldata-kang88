@@ -12,6 +12,7 @@
   --accent: #14183B;
   --accent-dark: #2A3390;
   --grid: #EEF0F4;
+  --bg-grid: #F6F7FA;  /* 바탕 모눈: 그래프 눈금선(--grid)보다 더 옅게 */
   --notch: polygon(0 3px, 3px 3px, 3px 0, calc(100% - 3px) 0, calc(100% - 3px) 3px, 100% 3px, 100% calc(100% - 3px), calc(100% - 3px) calc(100% - 3px), calc(100% - 3px) 100%, 3px 100%, 3px calc(100% - 3px), 0 calc(100% - 3px));
   --up: #B42318;
   --down: #1D4FB8;
@@ -24,8 +25,8 @@ body {
   min-height: 100vh;
   background-color: var(--bg);
   background-image:
-    linear-gradient(var(--grid) 1px, transparent 1px),
-    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    linear-gradient(var(--bg-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--bg-grid) 1px, transparent 1px);
   background-size: 24px 24px;
   color: var(--ink);
   font-family: var(--font);
