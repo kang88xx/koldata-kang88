@@ -29,7 +29,7 @@ kol,channel,twitter,group_status,group_url,group_note
 
 ## 수집
 
-- 자동: 한국 시간 09·13·18·23시와 00:10(전일 마감)에 GitHub Actions가 수집하고, 바뀐 데이터를 저장소에 올리면 사이트가 다시 배포됩니다.
+- 자동: 한국 시간 09:17·13:17·18:17·23:17과 00:10(전일 마감)에 GitHub Actions가 수집하고, 바뀐 데이터를 저장소에 올리면 사이트가 다시 배포됩니다.
 - 수동: `python3 collector/collect.py` (파이썬 3.9 이상, 추가 설치 없음)
 
 ## 알아 둘 점
