@@ -4,6 +4,7 @@
 필요할 때 한 번씩 손으로 돌린다 (자동 실행 아님):
     ~/.kol-telegram/venv/bin/python collector/join_groups.py --top 50           # 무엇을 할지 보기만
     ~/.kol-telegram/venv/bin/python collector/join_groups.py --top 50 --apply   # 실제로 들어가기
+    ~/.kol-telegram/venv/bin/python collector/join_groups.py --top 50 --folder  # 승인된 방을 폴더에 반영만
 
 하는 일
   - 채널마다 그룹방을 찾는다: data/kols.csv 의 group_url, 없으면 채널에 연결된 대화방
@@ -189,6 +190,8 @@ def main():
     parser = argparse.ArgumentParser(description='상위 채널의 그룹방에 들어가 폴더로 묶기')
     parser.add_argument('--top', type=int, default=50, metavar='개수', help='주간 총 조회수 상위 몇 개 채널까지 볼지')
     parser.add_argument('--apply', action='store_true', help='실제로 들어간다 (없으면 살펴보기만)')
+    parser.add_argument('--folder', action='store_true',
+                        help='새로 들어가지는 않고, 들어가 있는 방으로 폴더와 kols.csv 만 맞춘다 (승인된 방 반영용)')
     args = parser.parse_args()
 
     from telethon import errors, functions, types, utils
@@ -233,7 +236,7 @@ def main():
         print(f'\n살펴본 채널 {len(found_list)}개: 그룹방 있음 {sum(1 for f in found_list if not f["problem"])}, '
               f'이미 들어가 있음 {sum(1 for f in found_list if f["member"])}, 들어갈 대상 {len(targets)}', flush=True)
 
-        if args.apply and not stopped:
+        if args.apply and not args.folder and not stopped:
             for i, found in enumerate(targets[:MAX_JOINS]):
                 try:
                     result = join(client, found, functions, errors)
@@ -254,7 +257,7 @@ def main():
             if len(targets) > MAX_JOINS and not stopped:
                 print(f'한 번에 {MAX_JOINS}개까지만 들어갑니다. 남은 {len(targets) - MAX_JOINS}개는 다음 실행에서.')
 
-        if args.apply:
+        if args.apply or args.folder:
             members = [f['chat'] for f in found_list if f['member'] and f['chat'] is not None]
             if members and not stopped:
                 try:
@@ -266,7 +269,7 @@ def main():
             print(f'kols.csv 에 새로 적은 그룹방 {changed}개')
     finally:
         client.disconnect()
-    if args.apply:
+    if args.apply and not args.folder:
         print(f'입장 {joined}개, 입장 신청 {requested}개')
     if stopped:
         print(f'[중단] {stopped}')

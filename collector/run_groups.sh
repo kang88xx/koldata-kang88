@@ -25,7 +25,9 @@ run() {
     sleep 30
   done
   "$BASE/venv/bin/python" collector/collect_groups.py
-  git add data/groups.csv data/groups_daily.csv
+  # 입장 신청이 승인된 방을 '그룹방수집' 폴더와 목록에 반영한다 (새로 들어가지는 않는다)
+  "$BASE/venv/bin/python" collector/join_groups.py --top 50 --folder | tail -n 3
+  git add data/groups.csv data/groups_daily.csv data/kols.csv
   if git diff --cached --quiet; then
     echo "바뀐 내용 없음"
     return 0
