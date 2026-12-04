@@ -87,44 +87,44 @@ a:focus-visible, input:focus-visible, select:focus-visible {
 .heading { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 h1 { margin: 0; font-size: 30px; line-height: 1.2; font-weight: 800; letter-spacing: -0.035em; }
 .sub { font-size: 14px; color: var(--muted); }
-.controls { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .controls label {
   display: flex;
   align-items: center;
   gap: 8px;
   font-family: var(--mono);
-  font-size: 11.5px;
+  font-size: 11px;
   text-transform: uppercase;
   letter-spacing: 0.02em;
   color: var(--muted);
 }
 .controls input, .controls select {
-  height: 44px;
-  padding: 0 12px;
+  height: 36px;
+  padding: 0 10px;
   border: 1px solid var(--line-strong);
   border-radius: 6px;
   background: var(--card);
   font: inherit;
-  font-size: 14px;
+  font-size: 13px;
   text-transform: none;
   letter-spacing: 0;
   color: var(--ink);
 }
-.controls input { width: 200px; }
+.controls input { width: 184px; }
 
 /* 페이지 넘김 */
 .pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; }
 .pager[hidden] { display: none; }
 .pager button {
-  min-width: 42px;
-  height: 42px;
-  padding: 0 12px;
+  min-width: 34px;
+  height: 34px;
+  padding: 0 10px;
   border: 1px solid var(--line-strong);
   border-radius: 6px;
   background: var(--card);
   font: inherit;
   font-family: var(--mono);
-  font-size: 13px;
+  font-size: 12px;
   font-variant-numeric: tabular-nums;
   color: var(--ink);
   cursor: pointer;
@@ -135,7 +135,7 @@ h1 { margin: 0; font-size: 30px; line-height: 1.2; font-weight: 800; letter-spac
 .pager button:disabled { color: var(--dash); cursor: default; }
 .pager button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .pager .gap { color: var(--muted); padding: 0 2px; }
-.pager .range { flex-basis: 100%; text-align: center; font-size: 13px; color: var(--muted); }
+.pager .range { flex-basis: 100%; text-align: center; font-family: var(--mono); font-size: 12px; color: var(--muted); }
 
 /* 기간 고르는 버튼 묶음 */
 .seg {
@@ -146,15 +146,15 @@ h1 { margin: 0; font-size: 30px; line-height: 1.2; font-weight: 800; letter-spac
   background: var(--card);
 }
 .seg button {
-  height: 42px;
-  min-width: 52px;
-  padding: 0 14px;
+  height: 34px;
+  min-width: 44px;
+  padding: 0 12px;
   border: 0;
   border-left: 1px solid var(--line-strong);
   background: transparent;
   font: inherit;
   font-family: var(--mono);
-  font-size: 13px;
+  font-size: 12px;
   color: var(--muted);
   cursor: pointer;
 }
@@ -224,7 +224,21 @@ h1 { margin: 0; font-size: 30px; line-height: 1.2; font-weight: 800; letter-spac
   background: #fff; color: #14183B; box-shadow: inset 0 0 0 1px #14183B;
   clip-path: var(--notch); font-size: 12px; font-weight: 700;
 }
-.card.top3 .rank { background: #14183B; color: #fff; box-shadow: none; }
+/* 순위 구간별 꼬리표: 1위 금색, 2~3위 라임, 4~10위 남색 채움, 11~30위 남색 테두리, 그 밖은 옅은 회색 테두리.
+   빨강·파랑은 증감 색이라 쓰지 않는다 */
+.rank { box-shadow: inset 0 0 0 1px #C9CED8; color: #5B6472; }
+.card.r30 .rank { box-shadow: inset 0 0 0 1px #14183B; color: #14183B; }
+.card.r10 .rank { background: #14183B; color: #fff; box-shadow: none; }
+.card.r2 .rank { background: #C6F81E; color: #14183B; box-shadow: none; }
+.card.r1 .rank { background: #FFD21F; color: #14183B; box-shadow: none; }
+/* 1~3위: 꼬리표 위에 도트 왕관 (장식). 1위 왕관에는 라임 보석 한 칸 */
+.card.top3::before {
+  content: ''; position: absolute; left: 18px; top: -18px; width: 18px; height: 10px; z-index: 2;
+  background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 5' shape-rendering='crispEdges'><rect x='1' y='0' width='1' height='1' fill='%2314183B'/><rect x='4' y='0' width='1' height='1' fill='%2314183B'/><rect x='7' y='0' width='1' height='1' fill='%2314183B'/><rect x='0' y='1' width='1' height='1' fill='%2314183B'/><rect x='1' y='1' width='1' height='1' fill='%23FFD21F'/><rect x='2' y='1' width='1' height='1' fill='%2314183B'/><rect x='3' y='1' width='1' height='1' fill='%2314183B'/><rect x='4' y='1' width='1' height='1' fill='%23FFD21F'/><rect x='5' y='1' width='1' height='1' fill='%2314183B'/><rect x='6' y='1' width='1' height='1' fill='%2314183B'/><rect x='7' y='1' width='1' height='1' fill='%23FFD21F'/><rect x='8' y='1' width='1' height='1' fill='%2314183B'/><rect x='0' y='2' width='1' height='1' fill='%2314183B'/><rect x='1' y='2' width='1' height='1' fill='%23FFD21F'/><rect x='2' y='2' width='1' height='1' fill='%23FFD21F'/><rect x='3' y='2' width='1' height='1' fill='%23FFD21F'/><rect x='4' y='2' width='1' height='1' fill='%23FFD21F'/><rect x='5' y='2' width='1' height='1' fill='%23FFD21F'/><rect x='6' y='2' width='1' height='1' fill='%23FFD21F'/><rect x='7' y='2' width='1' height='1' fill='%23FFD21F'/><rect x='8' y='2' width='1' height='1' fill='%2314183B'/><rect x='0' y='3' width='1' height='1' fill='%2314183B'/><rect x='1' y='3' width='1' height='1' fill='%23FFD21F'/><rect x='2' y='3' width='1' height='1' fill='%23FFD21F'/><rect x='3' y='3' width='1' height='1' fill='%23FFD21F'/><rect x='4' y='3' width='1' height='1' fill='%23FFD21F'/><rect x='5' y='3' width='1' height='1' fill='%23FFD21F'/><rect x='6' y='3' width='1' height='1' fill='%23FFD21F'/><rect x='7' y='3' width='1' height='1' fill='%23FFD21F'/><rect x='8' y='3' width='1' height='1' fill='%2314183B'/><rect x='0' y='4' width='1' height='1' fill='%2314183B'/><rect x='1' y='4' width='1' height='1' fill='%2314183B'/><rect x='2' y='4' width='1' height='1' fill='%2314183B'/><rect x='3' y='4' width='1' height='1' fill='%2314183B'/><rect x='4' y='4' width='1' height='1' fill='%2314183B'/><rect x='5' y='4' width='1' height='1' fill='%2314183B'/><rect x='6' y='4' width='1' height='1' fill='%2314183B'/><rect x='7' y='4' width='1' height='1' fill='%2314183B'/><rect x='8' y='4' width='1' height='1' fill='%2314183B'/></svg>") center / 18px 10px no-repeat;
+  image-rendering: pixelated; pointer-events: none;
+}
+.card.r1::before { background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 5' shape-rendering='crispEdges'><rect x='1' y='0' width='1' height='1' fill='%2314183B'/><rect x='4' y='0' width='1' height='1' fill='%2314183B'/><rect x='7' y='0' width='1' height='1' fill='%2314183B'/><rect x='0' y='1' width='1' height='1' fill='%2314183B'/><rect x='1' y='1' width='1' height='1' fill='%23FFD21F'/><rect x='2' y='1' width='1' height='1' fill='%2314183B'/><rect x='3' y='1' width='1' height='1' fill='%2314183B'/><rect x='4' y='1' width='1' height='1' fill='%23FFD21F'/><rect x='5' y='1' width='1' height='1' fill='%2314183B'/><rect x='6' y='1' width='1' height='1' fill='%2314183B'/><rect x='7' y='1' width='1' height='1' fill='%23FFD21F'/><rect x='8' y='1' width='1' height='1' fill='%2314183B'/><rect x='0' y='2' width='1' height='1' fill='%2314183B'/><rect x='1' y='2' width='1' height='1' fill='%23FFD21F'/><rect x='2' y='2' width='1' height='1' fill='%23FFD21F'/><rect x='3' y='2' width='1' height='1' fill='%23FFD21F'/><rect x='4' y='2' width='1' height='1' fill='%23C6F81E'/><rect x='5' y='2' width='1' height='1' fill='%23FFD21F'/><rect x='6' y='2' width='1' height='1' fill='%23FFD21F'/><rect x='7' y='2' width='1' height='1' fill='%23FFD21F'/><rect x='8' y='2' width='1' height='1' fill='%2314183B'/><rect x='0' y='3' width='1' height='1' fill='%2314183B'/><rect x='1' y='3' width='1' height='1' fill='%23FFD21F'/><rect x='2' y='3' width='1' height='1' fill='%23FFD21F'/><rect x='3' y='3' width='1' height='1' fill='%23FFD21F'/><rect x='4' y='3' width='1' height='1' fill='%23FFD21F'/><rect x='5' y='3' width='1' height='1' fill='%23FFD21F'/><rect x='6' y='3' width='1' height='1' fill='%23FFD21F'/><rect x='7' y='3' width='1' height='1' fill='%23FFD21F'/><rect x='8' y='3' width='1' height='1' fill='%2314183B'/><rect x='0' y='4' width='1' height='1' fill='%2314183B'/><rect x='1' y='4' width='1' height='1' fill='%2314183B'/><rect x='2' y='4' width='1' height='1' fill='%2314183B'/><rect x='3' y='4' width='1' height='1' fill='%2314183B'/><rect x='4' y='4' width='1' height='1' fill='%2314183B'/><rect x='5' y='4' width='1' height='1' fill='%2314183B'/><rect x='6' y='4' width='1' height='1' fill='%2314183B'/><rect x='7' y='4' width='1' height='1' fill='%2314183B'/><rect x='8' y='4' width='1' height='1' fill='%2314183B'/></svg>"); }
+.grid { row-gap: 22px; }
 .card:hover { border-color: var(--accent); }
 .name {
   border: 0;
@@ -494,7 +508,9 @@ html:has(dialog[open]) { overflow: hidden; }
   .seg { width: 100%; }
   .seg button { flex: 1; padding: 0 4px; }
   .controls label { flex: 1 1 100%; }
-  .controls input, .controls select { flex: 1; width: auto; min-width: 0; }
+  .controls input, .controls select { flex: 1; width: auto; min-width: 0; height: 40px; }
+  .seg button, .pager button { height: 40px; }
+  .pager button { min-width: 40px; }
   .charts { grid-template-columns: minmax(0, 1fr); }
   .d-body { padding: 16px; }
 }

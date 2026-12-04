@@ -48,7 +48,10 @@
 
     f.rank.textContent = row.rank;
     f.rank.setAttribute('aria-label', row.rank + '위');
-    if (row.rank <= 3) node.classList.add('top3');
+    /* 순위 구간: 1위 / 2~3위 / 10위까지 / 30위까지 */
+    if (row.rank <= 3) node.classList.add('top3', row.rank === 1 ? 'r1' : 'r2');
+    else if (row.rank <= 10) node.classList.add('r10');
+    else if (row.rank <= 30) node.classList.add('r30');
 
     if (kol.photo) {
       f.photo.src = kol.photo;
@@ -144,19 +147,19 @@
       return;
     }
     var cur = state.page;
-    var nodes = [pageButton('이전', cur - 1, { disabled: cur === 1, name: '이전 페이지' })];
+    var nodes = [pageButton('Prev', cur - 1, { disabled: cur === 1, name: 'Previous page' })];
     var gap = false;
     for (var n = 1; n <= pages; n++) {
       /* 처음, 끝, 현재 앞뒤 두 쪽만 보이고 나머지는 … 로 줄인다 */
       if (n === 1 || n === pages || Math.abs(n - cur) <= 2) {
-        nodes.push(pageButton(String(n), n, { current: n === cur, name: n + '페이지' }));
+        nodes.push(pageButton(String(n), n, { current: n === cur, name: 'Page ' + n }));
         gap = false;
       } else if (!gap) {
         nodes.push(K.el('span', 'gap', '…'));
         gap = true;
       }
     }
-    nodes.push(pageButton('다음', cur + 1, { disabled: cur === pages, name: '다음 페이지' }));
+    nodes.push(pageButton('Next', cur + 1, { disabled: cur === pages, name: 'Next page' }));
     nodes.push(K.el('span', 'range',
       K.num(from + 1) + '–' + K.num(Math.min(from + PAGE_SIZE, count)) + ' / ' + K.num(count)));
     pager.replaceChildren.apply(pager, nodes);
