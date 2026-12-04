@@ -48,6 +48,7 @@
 
     f.rank.textContent = row.rank;
     f.rank.setAttribute('aria-label', row.rank + '위');
+    if (row.rank <= 3) node.classList.add('top3');
 
     if (kol.photo) {
       f.photo.src = kol.photo;
