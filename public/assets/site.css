@@ -28,6 +28,7 @@ body {
     linear-gradient(var(--bg-grid) 1px, transparent 1px),
     linear-gradient(90deg, var(--bg-grid) 1px, transparent 1px);
   background-size: 24px 24px;
+  background-position: 0 -1px;  /* 헤더 경계선(높이 72px 의 마지막 1px)과 격자 줄이 겹쳐 두 줄로 보이지 않게 */
   color: var(--ink);
   font-family: var(--font);
   letter-spacing: -0.005em;
@@ -43,7 +44,8 @@ a:focus-visible, input:focus-visible, select:focus-visible {
 }
 
 /* 상단 바 */
-.top { background: var(--card); border-bottom: 1px solid var(--line); }
+/* 아래 경계선은 바탕 격자와 같은 색·굵기라 격자의 한 줄처럼 보인다 */
+.top { background: var(--card); border-bottom: 1px solid var(--bg-grid); }
 .top-in {
   max-width: 1440px;
   margin: 0 auto;
@@ -85,7 +87,8 @@ a:focus-visible, input:focus-visible, select:focus-visible {
   gap: 16px 32px;
 }
 .heading { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-h1 { margin: 0; font-size: 30px; line-height: 1.2; font-weight: 800; letter-spacing: -0.035em; }
+/* 제목: 아래 줄(.sub)과 같은 크기·굵기, 색만 검정. 조작 줄을 밀어내지 않게 폭을 묶는다 */
+h1 { margin: 0; max-width: 560px; font-size: 14px; line-height: 1.5; font-weight: 400; letter-spacing: 0; color: var(--ink); }
 .sub { font-size: 14px; color: var(--muted); }
 .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .controls label {
@@ -503,7 +506,6 @@ html:has(dialog[open]) { overflow: hidden; }
 @media (max-width: 640px) {
   .top-in { padding: 0 16px; }
   .page { padding: 24px 16px 40px; }
-  h1 { font-size: 24px; }
   .controls { width: 100%; }
   .seg { width: 100%; }
   .seg button { flex: 1; padding: 0 4px; }
