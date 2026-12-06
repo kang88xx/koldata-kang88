@@ -66,7 +66,8 @@ def weekly_top(count):
 
 
 def survey(client, channel, row, functions, types):
-    """채널의 그룹방을 찾고 계정이 들어가 있는지 본다. 읽기만 한다."""
+    """채널의 그룹방을 찾고 계정이 들어가 있는지 본다. 읽기만 한다.
+    이름으로 찾기(ResolveUsername)는 텔레그램이 엄격히 막으므로, 한 번 찾은 채널은 세션에 저장된 정보를 쓴다."""
     found = {'channel': channel, 'chat': None, 'invite': None, 'member': False,
              'approval': False, 'public_name': None, 'source': '', 'problem': None}
     url = (row.get('group_url') or '').strip()
@@ -82,10 +83,10 @@ def survey(client, channel, row, functions, types):
         return found
     if match:
         found['source'] = '확인된 주소'
-        chat = client.get_entity(match.group('name'))
+        chat = client.get_entity(client.get_input_entity(match.group('name')))
     else:
         found['source'] = '연결된 대화방'
-        entity = client.get_entity(channel)
+        entity = client.get_input_entity(channel)
         full = client(functions.channels.GetFullChannelRequest(entity))
         linked = full.full_chat.linked_chat_id
         chat = next((c for c in full.chats if c.id == linked), None) if linked else None
