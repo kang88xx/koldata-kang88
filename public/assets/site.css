@@ -88,7 +88,7 @@ a:focus-visible, input:focus-visible, select:focus-visible {
 }
 .heading { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 /* 제목: 아래 줄(.sub)과 같은 크기·굵기, 색만 검정. 조작 줄을 밀어내지 않게 폭을 묶는다 */
-h1 { margin: 0; max-width: 560px; font-size: 14px; line-height: 1.5; font-weight: 400; letter-spacing: 0; color: var(--ink); }
+h1 { margin: 0; max-width: 560px; font-size: 14px; line-height: 1.5; font-weight: 700; letter-spacing: 0; color: var(--ink); }
 .sub { font-size: 14px; color: var(--muted); }
 .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .controls label {
