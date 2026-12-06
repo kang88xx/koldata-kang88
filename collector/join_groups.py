@@ -33,7 +33,8 @@ import collect_groups as g
 SUMMARY_JSON = g.ROOT / 'public' / 'data' / 'summary.json'
 JOIN_LOG = g.HOME / 'join_log.json'
 REPORT_JSON = g.HOME / 'join_report.json'  # 마지막 실행에서 채널마다 본 결과 (정리표용, 저장소 밖)
-FOLDER_TITLE = '그룹방수집'
+FOLDER_TITLE = 'Group'
+OLD_FOLDER_TITLES = ('그룹방수집',)  # 예전 이름: 찾으면 새 이름으로 바꾼다
 READ_PAUSE = 2.0          # 채널 하나를 살펴본 뒤 쉬는 시간(초)
 JOIN_PAUSE = (150, 270)   # 방 하나에 들어간 뒤 쉬는 시간(초) 범위
 MAX_JOINS = 15            # 한 번 실행에서 들어가는 방 수의 기본 상한 (--max-joins 로 바꿈)
@@ -137,7 +138,7 @@ def update_folder(client, chats, functions, types, utils):
                 used.add(item.id)
             continue
         used.add(item.id)
-        if getattr(item.title, 'text', item.title) == FOLDER_TITLE:
+        if getattr(item.title, 'text', item.title) in (FOLDER_TITLE,) + OLD_FOLDER_TITLES:
             mine = item
     peers, seen = [], set()
     for peer in (list(mine.include_peers) if mine else []) + [utils.get_input_peer(c) for c in chats]:
@@ -148,6 +149,7 @@ def update_folder(client, chats, functions, types, utils):
     peers = peers[:FOLDER_LIMIT]
     if mine:
         mine.include_peers = peers
+        mine.title = types.TextWithEntities(text=FOLDER_TITLE, entities=[])
         folder = mine
     else:
         folder = types.DialogFilter(
