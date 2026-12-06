@@ -71,7 +71,7 @@ python3 collector/collect.py --backfill 92
    powershell -NoProfile -ExecutionPolicy Bypass -File collector\register_task.ps1   (윈도우에서)
    ```
    실행 기록은 `~/.kol-telegram/groups.log` 에 남습니다.
-5. 그룹방에 계정을 들여보내려면 `collector/join_groups.py` 를 씁니다. 주간 총 조회수 상위 채널의 그룹방을 찾아 들어가고(승인이 필요한 방은 신청만), 텔레그램의 '그룹방수집' 폴더에 모읍니다. 글은 쓰지 않으며, 텔레그램이 속도를 늦추라고 하면 바로 멈춥니다.
+5. 그룹방에 계정을 들여보내려면 `collector/join_groups.py` 를 씁니다. 주간 총 조회수 상위 채널의 그룹방을 찾아 들어가고(승인이 필요한 방은 신청만), 텔레그램의 'Group' 폴더에 모읍니다(100개가 차면 'Group 2', 'Group 3' ... 에 이어 담습니다). 글은 쓰지 않으며, 텔레그램이 속도를 늦추라고 하면 바로 멈춥니다.
    ```
    ~/.kol-telegram/venv/bin/python collector/join_groups.py --top 50           (무엇을 할지 보기만)
    ~/.kol-telegram/venv/bin/python collector/join_groups.py --top 50 --apply

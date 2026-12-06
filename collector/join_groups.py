@@ -9,7 +9,7 @@
 하는 일
   - 채널마다 그룹방을 찾는다: data/kols.csv 의 group_url, 없으면 채널에 연결된 대화방
   - 아직 들어가 있지 않은 방에 들어간다. 승인이 필요한 방은 입장 신청만 해 둔다
-  - 들어가 있는 방을 'Group' 폴더에 넣는다
+  - 들어가 있는 방을 'Group' 폴더에 넣는다. 100개가 차면 'Group 2', 'Group 3' ... 폴더에 이어 담는다
   - 새로 찾은 공개 그룹방 주소는 data/kols.csv 에 적는다 (주소가 없는 연결방은 '비공개'로 표시)
 
 하지 않는 일
@@ -24,6 +24,7 @@ import csv
 import datetime as dt
 import json
 import random
+import re
 import sys
 import time
 from pathlib import Path
@@ -38,7 +39,7 @@ OLD_FOLDER_TITLES = ('그룹방수집',)  # 예전 이름: 찾으면 새 이름�
 READ_PAUSE = 2.0          # 채널 하나를 살펴본 뒤 쉬는 시간(초)
 JOIN_PAUSE = (150, 270)   # 방 하나에 들어간 뒤 쉬는 시간(초) 범위
 MAX_JOINS = 15            # 한 번 실행에서 들어가는 방 수의 기본 상한 (--max-joins 로 바꿈)
-FOLDER_LIMIT = 100        # 폴더 하나에 넣을 수 있는 대화 수
+FOLDER_LIMIT = 100        # 폴더 하나에 넣을 수 있는 대화 수 (넘치면 'Group 2' 처럼 폴더를 더 만든다)
 
 
 class Stop(Exception):
@@ -127,37 +128,55 @@ def join(client, found, functions, errors):
         raise Stop(f'예상하지 못한 응답 ({type(exc).__name__})') from exc
 
 
+def folder_number(title):
+    """'Group' 은 1, 'Group 2' 는 2 ... 우리 폴더가 아니면 None"""
+    if title in (FOLDER_TITLE,) + OLD_FOLDER_TITLES:
+        return 1
+    match = re.fullmatch(re.escape(FOLDER_TITLE) + r' (\d+)', title or '')
+    return int(match.group(1)) if match and int(match.group(1)) >= 2 else None
+
+
 def update_folder(client, chats, functions, types, utils):
-    """들어가 있는 방들을 폴더에 넣는다. 반환: 폴더에 든 대화 수"""
+    """들어가 있는 방들을 폴더에 넣는다. 'Group' 에 FOLDER_LIMIT 개가 차면 'Group 2', 'Group 3' ... 에 이어 담는다.
+    이미 폴더에 있는 방은 그 자리에 두고, 새 방은 뒤에 붙인다. 반환: 폴더들에 든 대화 수"""
     result = client(functions.messages.GetDialogFiltersRequest())
     filters = getattr(result, 'filters', result)
-    mine, used = None, set()
+    mine, used = {}, set()
     for item in filters:
-        if not isinstance(item, types.DialogFilter):
-            if hasattr(item, 'id'):
-                used.add(item.id)
-            continue
-        used.add(item.id)
-        if getattr(item.title, 'text', item.title) in (FOLDER_TITLE,) + OLD_FOLDER_TITLES:
-            mine = item
-    peers, seen = [], set()
-    for peer in (list(mine.include_peers) if mine else []) + [utils.get_input_peer(c) for c in chats]:
+        if hasattr(item, 'id'):
+            used.add(item.id)
+        if isinstance(item, types.DialogFilter):
+            number = folder_number(getattr(item.title, 'text', item.title))
+            if number and number not in mine:
+                mine[number] = item
+    seen = set()
+    for folder in mine.values():
+        seen.update(utils.get_peer_id(p) for p in folder.pinned_peers)  # 고정한 방은 그 폴더에 그대로 둔다
+    peers = []
+    for peer in [p for n in sorted(mine) for p in mine[n].include_peers] + [utils.get_input_peer(c) for c in chats]:
         key = utils.get_peer_id(peer)
         if key not in seen:
             seen.add(key)
             peers.append(peer)
-    peers = peers[:FOLDER_LIMIT]
-    if mine:
-        mine.include_peers = peers
-        mine.title = types.TextWithEntities(text=FOLDER_TITLE, entities=[])
-        folder = mine
-    else:
-        folder = types.DialogFilter(
-            id=next(i for i in range(2, 256) if i not in used),
-            title=types.TextWithEntities(text=FOLDER_TITLE, entities=[]),
-            pinned_peers=[], include_peers=peers, exclude_peers=[])
-    client(functions.messages.UpdateDialogFilterRequest(id=folder.id, filter=folder))
-    return len(peers)
+    total, number = len(seen), 1
+    while peers or number in mine:
+        folder = mine.get(number)
+        room = FOLDER_LIMIT - (len(folder.pinned_peers) if folder else 0)  # 고정한 방도 한도에 든다
+        chunk, peers = peers[:room], peers[room:]
+        title = types.TextWithEntities(text=FOLDER_TITLE if number == 1 else f'{FOLDER_TITLE} {number}', entities=[])
+        if folder:
+            if not chunk and not folder.pinned_peers:
+                break  # 빈 폴더는 만들 수 없다 (방이 줄어들 일은 없어 실제로는 생기지 않음)
+            folder.include_peers, folder.title = chunk, title
+        elif chunk:
+            folder = types.DialogFilter(id=next(i for i in range(2, 256) if i not in used), title=title,
+                                        pinned_peers=[], include_peers=chunk, exclude_peers=[])
+            used.add(folder.id)
+        else:
+            break
+        client(functions.messages.UpdateDialogFilterRequest(id=folder.id, filter=folder))
+        number += 1
+    return total
 
 
 def save_urls(found_list):
@@ -288,7 +307,7 @@ def main():
             if members and not stopped:
                 try:
                     size = update_folder(client, members, functions, types, utils)
-                    print(f"'{FOLDER_TITLE}' 폴더에 든 방 {size}개")
+                    print(f"'{FOLDER_TITLE}' 폴더(들)에 든 방 {size}개")
                 except errors.RPCError as exc:
                     print(f'폴더를 만들지 못함 ({type(exc).__name__})')
             changed = save_urls(found_list)
