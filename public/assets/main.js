@@ -9,6 +9,7 @@
   var sortSel = document.getElementById('sort');
   var searchBox = document.getElementById('search');
   var pager = document.getElementById('pager');
+  var hideUnfit = document.getElementById('hide-unfit');
   var PAGE_SIZE = 100;
   var state = { data: null, rows: [], page: 1 };
 
@@ -172,7 +173,10 @@
   }
 
   function render() {
-    var sorted = rank(state.rows, sortSel.value);
+    /* 홍보 부적합 채널을 빼고 보기: 순위도 그 채널들 없이 다시 매긴다 */
+    var hiding = hideUnfit.getAttribute('aria-pressed') === 'true';
+    var sorted = rank(hiding ? state.rows.filter(function (row) { return !row.kol.promo_unfit; }) : state.rows,
+      sortSel.value);
     var query = searchBox.value.trim().toLowerCase();
     var shown = sorted.filter(function (row) {
       if (!query) return true;
@@ -219,6 +223,10 @@
     function firstPage() { state.page = 1; render(); }
     sortSel.addEventListener('change', firstPage);
     searchBox.addEventListener('input', firstPage);
+    hideUnfit.addEventListener('click', function () {
+      hideUnfit.setAttribute('aria-pressed', hideUnfit.getAttribute('aria-pressed') === 'true' ? 'false' : 'true');
+      firstPage();
+    });
     apply();
 
     /* 주소 끝에 #채널 이 붙어 있으면 그 채널의 상세를 연다 */

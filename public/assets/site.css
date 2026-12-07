@@ -113,7 +113,7 @@ h1 { margin: 0; max-width: 560px; font-size: 14px; line-height: 1.5; font-weight
   letter-spacing: 0;
   color: var(--ink);
 }
-.controls input { width: 184px; }
+.controls input { width: 160px; }
 
 /* 페이지 넘김 */
 .pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; }
@@ -166,6 +166,26 @@ h1 { margin: 0; max-width: 560px; font-size: 14px; line-height: 1.5; font-weight
 .seg button:hover { background: var(--chip); color: var(--ink); }
 .seg button[aria-pressed="true"] { background: var(--accent); color: #fff; font-weight: 700; }
 .seg button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; position: relative; }
+
+.picks { display: flex; flex: none; align-items: center; gap: 10px; }
+/* 홍보 부적합 채널을 빼고 보는 단추: 기간 묶음과 같은 생김새, 눌린 동안은 꼬리표와 같은 빨강 */
+.toggle {
+  flex: none;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  background: var(--card);
+  font: inherit;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.toggle:hover { background: var(--chip); color: var(--ink); }
+.toggle[aria-pressed="true"] { border-color: #B42318; background: #B42318; color: #fff; font-weight: 700; }
+.toggle:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 
 /* 칸 */
 .grid {
@@ -530,6 +550,10 @@ html:has(dialog[open]) { overflow: hidden; }
   .page { padding: 24px 16px 8px; }
   .controls { width: 100%; }
   .seg { width: 100%; }
+  /* 빼고 보기 단추와 기간 묶음을 한 줄에 */
+  .picks { width: 100%; }
+  .picks .seg { flex: 1; width: auto; min-width: 0; }
+  .toggle { height: 42px; padding: 0 10px; }
   .seg button { flex: 1; padding: 0 4px; }
   /* 좁은 화면: 검색과 정렬을 한 줄에 나란히. 이름표 글자는 화면에서만 감춘다(읽기 도구에는 그대로 들린다) */
   .controls label { flex: 1 1 0; min-width: 0; gap: 0; font-size: 0; }
