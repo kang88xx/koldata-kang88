@@ -498,6 +498,8 @@ def main():
         if not GROUP_URL_RE.match(group_url):
             group_url = ''
         group_status = (kol.get('group_status') or '').strip() or ('확인' if group_url else '미확인')
+        # 프로젝트 홍보에 맞지 않는 채널로 표시해 둔 곳 (kols.csv 의 promo 칸이 '부적합'): 사이트 칸에 빨간 표시가 붙는다
+        promo_unfit = (kol.get('promo') or '').strip() == '부적합'
         # 그룹방 대화 수: 수집해 둔 날짜별 집계를 그대로 싣는다 (마지막으로 수집한 날은 '집계 중')
         group, group_partial = None, None
         state = group_state.get(channel) or {}
@@ -530,6 +532,7 @@ def main():
             'twitter_url': f'https://x.com/{twitter}' if twitter else None,
             'group_status': group_status,
             'group_url': group_url or None,
+            'promo_unfit': promo_unfit,
             'group': group,
             'group_partial': group_partial,
             'subscribers': latest_subs.get(channel),

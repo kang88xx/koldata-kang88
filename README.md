@@ -24,9 +24,11 @@
 `data/kols.csv` 에 한 줄을 추가합니다.
 
 ```
-kol,channel,twitter,group_status,group_url,group_note
-이름,채널주소(@ 없이),트위터계정(@ 없이, 없으면 비움),그룹방 상태,그룹방 주소(확인되면),메모
+kol,channel,twitter,group_status,group_url,group_note,promo
+이름,채널주소(@ 없이),트위터계정(@ 없이, 없으면 비움),그룹방 상태,그룹방 주소(확인되면),메모,홍보 적합 여부(보통 비움)
 ```
+
+`promo` 칸에 `부적합` 이라고 적은 채널은 사이트 칸에 빨간 테두리와 `NOT FOR PROMO` 꼬리표가 붙습니다.
 
 ## 수집
 

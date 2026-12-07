@@ -53,6 +53,12 @@
     else if (row.rank <= 10) node.classList.add('r10');
     else if (row.rank <= 30) node.classList.add('r30');
 
+    /* 프로젝트 홍보에 맞지 않는 채널: 빨간 테두리와 윗변 오른쪽 꼬리표 */
+    if (kol.promo_unfit) {
+      node.classList.add('unfit');
+      node.insertBefore(K.el('div', 'unfit-tag', 'NOT FOR PROMO'), node.firstChild);
+    }
+
     if (kol.photo) {
       f.photo.src = kol.photo;
       f.initial.remove();

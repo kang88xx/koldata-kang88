@@ -245,6 +245,15 @@ h1 { margin: 0; max-width: 560px; font-size: 14px; line-height: 1.5; font-weight
 .card.r3::before { background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 5' shape-rendering='crispEdges'><rect x='1' y='0' width='1' height='1' fill='%2314183B'/><rect x='4' y='0' width='1' height='1' fill='%2314183B'/><rect x='7' y='0' width='1' height='1' fill='%2314183B'/><rect x='0' y='1' width='1' height='1' fill='%2314183B'/><rect x='1' y='1' width='1' height='1' fill='%23DB9A62'/><rect x='2' y='1' width='1' height='1' fill='%2314183B'/><rect x='3' y='1' width='1' height='1' fill='%2314183B'/><rect x='4' y='1' width='1' height='1' fill='%23DB9A62'/><rect x='5' y='1' width='1' height='1' fill='%2314183B'/><rect x='6' y='1' width='1' height='1' fill='%2314183B'/><rect x='7' y='1' width='1' height='1' fill='%23DB9A62'/><rect x='8' y='1' width='1' height='1' fill='%2314183B'/><rect x='0' y='2' width='1' height='1' fill='%2314183B'/><rect x='1' y='2' width='1' height='1' fill='%23DB9A62'/><rect x='2' y='2' width='1' height='1' fill='%23DB9A62'/><rect x='3' y='2' width='1' height='1' fill='%23DB9A62'/><rect x='4' y='2' width='1' height='1' fill='%23FFFFFF'/><rect x='5' y='2' width='1' height='1' fill='%23DB9A62'/><rect x='6' y='2' width='1' height='1' fill='%23DB9A62'/><rect x='7' y='2' width='1' height='1' fill='%23DB9A62'/><rect x='8' y='2' width='1' height='1' fill='%2314183B'/><rect x='0' y='3' width='1' height='1' fill='%2314183B'/><rect x='1' y='3' width='1' height='1' fill='%23DB9A62'/><rect x='2' y='3' width='1' height='1' fill='%23DB9A62'/><rect x='3' y='3' width='1' height='1' fill='%23DB9A62'/><rect x='4' y='3' width='1' height='1' fill='%23DB9A62'/><rect x='5' y='3' width='1' height='1' fill='%23DB9A62'/><rect x='6' y='3' width='1' height='1' fill='%23DB9A62'/><rect x='7' y='3' width='1' height='1' fill='%23DB9A62'/><rect x='8' y='3' width='1' height='1' fill='%2314183B'/><rect x='0' y='4' width='1' height='1' fill='%2314183B'/><rect x='1' y='4' width='1' height='1' fill='%2314183B'/><rect x='2' y='4' width='1' height='1' fill='%2314183B'/><rect x='3' y='4' width='1' height='1' fill='%2314183B'/><rect x='4' y='4' width='1' height='1' fill='%2314183B'/><rect x='5' y='4' width='1' height='1' fill='%2314183B'/><rect x='6' y='4' width='1' height='1' fill='%2314183B'/><rect x='7' y='4' width='1' height='1' fill='%2314183B'/><rect x='8' y='4' width='1' height='1' fill='%2314183B'/></svg>"); }
 .grid { row-gap: 22px; }
 .card:hover { border-color: var(--accent); }
+/* 홍보 부적합 채널: 빨간 테두리와 윗변 오른쪽 꼬리표(순위 꼬리표와 같은 모양).
+   빨강은 증감 글자색이기도 해서, 여기서는 글자가 아닌 테두리와 채움으로만 쓴다 */
+.card.unfit, .card.unfit:hover { border-color: #D92D20; box-shadow: 0 0 0 1px #D92D20; }
+.unfit-tag {
+  position: absolute; right: 12px; top: -11px; z-index: 1;
+  height: 22px; padding: 0 8px; display: flex; align-items: center;
+  background: #B42318; color: #fff; clip-path: var(--notch);
+  font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: 0.02em; white-space: nowrap;
+}
 .name {
   border: 0;
   background: none;
