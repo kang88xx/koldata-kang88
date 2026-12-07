@@ -245,9 +245,20 @@ h1 { margin: 0; max-width: 560px; font-size: 14px; line-height: 1.5; font-weight
 .card.r3::before { background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 5' shape-rendering='crispEdges'><rect x='1' y='0' width='1' height='1' fill='%2314183B'/><rect x='4' y='0' width='1' height='1' fill='%2314183B'/><rect x='7' y='0' width='1' height='1' fill='%2314183B'/><rect x='0' y='1' width='1' height='1' fill='%2314183B'/><rect x='1' y='1' width='1' height='1' fill='%23DB9A62'/><rect x='2' y='1' width='1' height='1' fill='%2314183B'/><rect x='3' y='1' width='1' height='1' fill='%2314183B'/><rect x='4' y='1' width='1' height='1' fill='%23DB9A62'/><rect x='5' y='1' width='1' height='1' fill='%2314183B'/><rect x='6' y='1' width='1' height='1' fill='%2314183B'/><rect x='7' y='1' width='1' height='1' fill='%23DB9A62'/><rect x='8' y='1' width='1' height='1' fill='%2314183B'/><rect x='0' y='2' width='1' height='1' fill='%2314183B'/><rect x='1' y='2' width='1' height='1' fill='%23DB9A62'/><rect x='2' y='2' width='1' height='1' fill='%23DB9A62'/><rect x='3' y='2' width='1' height='1' fill='%23DB9A62'/><rect x='4' y='2' width='1' height='1' fill='%23FFFFFF'/><rect x='5' y='2' width='1' height='1' fill='%23DB9A62'/><rect x='6' y='2' width='1' height='1' fill='%23DB9A62'/><rect x='7' y='2' width='1' height='1' fill='%23DB9A62'/><rect x='8' y='2' width='1' height='1' fill='%2314183B'/><rect x='0' y='3' width='1' height='1' fill='%2314183B'/><rect x='1' y='3' width='1' height='1' fill='%23DB9A62'/><rect x='2' y='3' width='1' height='1' fill='%23DB9A62'/><rect x='3' y='3' width='1' height='1' fill='%23DB9A62'/><rect x='4' y='3' width='1' height='1' fill='%23DB9A62'/><rect x='5' y='3' width='1' height='1' fill='%23DB9A62'/><rect x='6' y='3' width='1' height='1' fill='%23DB9A62'/><rect x='7' y='3' width='1' height='1' fill='%23DB9A62'/><rect x='8' y='3' width='1' height='1' fill='%2314183B'/><rect x='0' y='4' width='1' height='1' fill='%2314183B'/><rect x='1' y='4' width='1' height='1' fill='%2314183B'/><rect x='2' y='4' width='1' height='1' fill='%2314183B'/><rect x='3' y='4' width='1' height='1' fill='%2314183B'/><rect x='4' y='4' width='1' height='1' fill='%2314183B'/><rect x='5' y='4' width='1' height='1' fill='%2314183B'/><rect x='6' y='4' width='1' height='1' fill='%2314183B'/><rect x='7' y='4' width='1' height='1' fill='%2314183B'/><rect x='8' y='4' width='1' height='1' fill='%2314183B'/></svg>"); }
 .grid { row-gap: 22px; }
 .card:hover { border-color: var(--accent); }
-/* 홍보 부적합 채널: 빨간 테두리와 윗변 오른쪽 꼬리표(순위 꼬리표와 같은 모양).
-   빨강은 증감 글자색이기도 해서, 여기서는 글자가 아닌 테두리와 채움으로만 쓴다 */
-.card.unfit, .card.unfit:hover { border-color: #D92D20; box-shadow: 0 0 0 1px #D92D20; }
+/* 홍보 부적합 채널: 칸 전체를 옅은 빨간 모자이크(칸 6px, 평균 5%)로 덮고 내용을 살짝 흐린다.
+   순위 꼬리표(와 왕관)와 'NOT FOR PROMO' 꼬리표만 덮개 위에 둔다.
+   테두리와 구분선은 칸 바탕과 같은 색으로 두어 덮개 아래에서 보이지 않게 한다.
+   덮개는 누르기를 가로채지 않으므로 칸과 그 안의 링크는 그대로 눌린다 */
+.card.unfit, .card.unfit:hover { border-color: #fff; }
+.card.unfit .group { border-top-color: #fff; }
+.card.unfit::after {
+  content: ''; position: absolute; inset: -1px; z-index: 1; border-radius: 8px;
+  background: url("unfit-mosaic.svg") 0 0 / 288px 288px;
+  image-rendering: pixelated;
+  -webkit-backdrop-filter: blur(1.5px); backdrop-filter: blur(1.5px);
+  pointer-events: none;
+}
+.card.unfit .rank, .card.unfit .unfit-tag { z-index: 2; }
 .unfit-tag {
   position: absolute; right: 12px; top: -11px; z-index: 1;
   height: 22px; padding: 0 8px; display: flex; align-items: center;
