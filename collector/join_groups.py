@@ -105,6 +105,20 @@ def survey(client, channel, row, functions, types):
     return found
 
 
+def state_of(found, entry):
+    """살펴본 결과와 지난 입장 기록(entry)으로 이 방을 어떻게 할지 정한다."""
+    if found['problem']:
+        return found['problem']
+    if found['member']:
+        return '이미 들어가 있음'
+    if entry.get('result') == '신청':
+        return '입장 신청해 둠 (승인 대기)'
+    if entry.get('result') == '입장':
+        # 들어갔는데 지금은 방에 없다: 인증 봇이 내보냈거나 직접 나간 방이라 다시 들어가지 않는다
+        return '들어갔다가 빠짐 (다시 시도 안 함)'
+    return '들어갈 대상' + (' (승인 필요)' if found['approval'] else '')
+
+
 def join(client, found, functions, errors):
     """방 하나에 들어간다. 반환: '입장' | '신청' | 건너뛴 이유. 제지 조짐이면 Stop."""
     try:
@@ -261,15 +275,7 @@ def main():
                          'public_name': None, 'source': '', 'problem': f'찾지 못함 ({type(exc).__name__})'}
             found['rank'], found['views'] = rank, views
             found_list.append(found)
-            if found['problem']:
-                state = found['problem']
-            elif found['member']:
-                state = '이미 들어가 있음'
-            elif log.get(channel, {}).get('result') == '신청':
-                state = '입장 신청해 둠 (승인 대기)'
-            else:
-                state = '들어갈 대상' + (' (승인 필요)' if found['approval'] else '')
-            found['state'] = state
+            state = found['state'] = state_of(found, log.get(channel, {}))
             print(f'{rank:>2}. @{channel} 주간 조회수 {views:,} | {found["source"] or "-"} | '
                   f'{"공개" if found["public_name"] else "비공개" if found["chat"] is not None or found["invite"] else "-"} | {state}',
                   flush=True)
