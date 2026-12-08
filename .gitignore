@@ -1,6 +1,7 @@
 # 화면 예시용으로 만든 가상 그룹방 데이터 (실제 수집값 아님)
 data/group_sample.csv
 __pycache__/
+*.tmp
 .omc/
 .vercel/
 

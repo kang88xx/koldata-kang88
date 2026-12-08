@@ -41,6 +41,16 @@
     return sorted;
   }
 
+  /* 글의 첫 글자. 국기나 결합 이모지도 한 글자로 자른다 */
+  function firstLetter(text) {
+    if (!text) return '';
+    if (window.Intl && Intl.Segmenter) {
+      var first = new Intl.Segmenter('ko', { granularity: 'grapheme' }).segment(text)[Symbol.iterator]().next();
+      if (!first.done) return first.value.segment;
+    }
+    return Array.from(text)[0] || '';
+  }
+
   function card(row) {
     var kol = row.kol, cur = row.cur, prev = row.prev;
     var node = tpl.content.firstElementChild.cloneNode(true);
@@ -95,14 +105,46 @@
     K.setDelta(f.viewsDelta, cur && cur.views, prev && prev.views, true);
     K.setDelta(f.avgDelta, cur && cur.avg_views, prev && prev.avg_views, true);
 
-    if (kol.group_url) {
-      f.groupLink.href = kol.group_url;
-      f.groupLink.setAttribute('aria-label', kol.name + ' 그룹방 열기');
-      f.groupTitle.remove();
+    /* 그룹방 한 줄: 사진 · 자물쇠(비공개) · 이름. 이름은 칸이 모자라면 … 으로 줄인다.
+       수집 계정이 들어가지 못한 방은 줄 뒤에 옅은 주황 바탕을 깐다 */
+    var hasGroup = !!kol.group_url || kol.group_status === '비공개';
+    if (hasGroup) {
+      var isPrivate = kol.group_private === undefined ? !kol.group_url : kol.group_private;
+      var groupName = kol.group_title || (isPrivate ? 'Private group' : 'Group');
+      f.groupNone.remove();
+      if (kol.group_photo) {
+        f.groupPhoto.src = kol.group_photo;
+        f.groupInitial.remove();
+      } else {
+        f.groupPhoto.remove();
+        /* 이름이 이모지로 시작해도 글자가 깨지지 않게 글자 단위로 자른다 */
+        f.groupInitial.textContent = firstLetter(kol.group_title || kol.name);
+      }
+      if (!isPrivate) f.groupLock.remove();
+      if (kol.group_url) {
+        f.groupLink.href = kol.group_url;
+        f.groupLink.textContent = groupName;
+        f.groupLink.title = groupName;
+        f.groupLink.setAttribute('aria-label', kol.name + ' 그룹방 ' + groupName + ' 열기' +
+          (kol.group_joined === false ? ' (수집 계정이 들어가지 못한 방)' : ''));
+        f.groupTitle.remove();
+      } else {
+        f.groupTitle.textContent = groupName;
+        f.groupTitle.title = groupName;
+        f.groupLink.remove();
+      }
+      if (kol.group_joined === false) {
+        f.groupRow.classList.add('out');
+        f.groupRow.title = '수집 계정이 들어가지 못한 그룹방';
+      }
     } else {
+      f.groupPhoto.remove();
+      f.groupInitial.textContent = '';
+      f.groupInitial.classList.add('group-photo-empty');
+      f.groupLock.remove();
       f.groupLink.remove();
+      f.groupTitle.remove();
     }
-    f.group.textContent = kol.group_status || '미확인';
     var g = row.group;
     f.peopleLabel.textContent = K.peopleLabel();
     if (g) {

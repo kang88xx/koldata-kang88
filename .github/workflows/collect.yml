@@ -10,7 +10,7 @@ on:
   # 로그인된 PC가 그룹방 집계를 올리면 바로 이어서 돌아 사이트에 반영한다
   push:
     branches: [main]
-    paths: ['data/groups_daily.csv']
+    paths: ['data/groups_daily.csv', 'data/group_rooms.csv', 'public/photos/groups/**']
   workflow_dispatch:
 
 permissions:

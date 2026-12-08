@@ -340,16 +340,57 @@ h1 { margin: 0; max-width: 560px; font-size: 14px; line-height: 1.5; font-weight
 .group {
   border-top: 1px solid var(--line);
   padding-top: 8px;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 4px 12px;
   font-size: 12px;
   color: var(--muted);
 }
-.group-title { color: var(--ink); }
-.group-link { font-weight: 700; padding: 12px 0; margin: -12px 0; display: inline-block; }
+/* 그룹방 한 줄: 왼쪽에 사진 · 자물쇠(비공개) · 이름, 오른쪽에 대화 수.
+   칸이 모자라면 오른쪽 숫자는 그대로 두고 이름만 … 으로 줄인다 */
+.group-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: -3px -6px;
+  padding: 3px 6px;
+  border-radius: 6px;
+}
+/* 수집 계정이 들어가지 못한 그룹방: 줄 뒤에 옅은 주황 바탕, 자물쇠도 주황 */
+.group-row.out { background: #FFEDD5; }
+.group-row.out .group-lock { color: #C2410C; }
+/* 칸이 아주 좁을 때 사진·자물쇠가 오른쪽 숫자와 겹치지 않게 넘치는 부분은 가린다.
+   위아래 여백은 이름 링크의 누르는 범위(위아래 12px)가 함께 잘리지 않게 하려는 것 */
+.group-room {
+  flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 6px;
+  overflow: hidden; padding: 12px 0; margin: -12px 0;
+}
+.group-photo {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--chip);
+}
+.group-photo-none {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.group-photo-empty { background: none; border: 1px dashed var(--dash); }
+.group-lock { flex: none; color: var(--muted); }
+.group-name {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 700;
+}
+a.group-name { padding: 12px 0; margin: -12px 0; }
+b.group-name { color: var(--ink); }
+.group-stats { flex: none; white-space: nowrap; }
 .card-error { font-size: 12px; color: var(--up); }
 
 .note { margin: 0; font-size: 12px; color: var(--muted); max-width: 960px; }

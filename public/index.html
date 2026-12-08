@@ -88,8 +88,17 @@
 <div class="metric"><div class="label">평균 조회수</div><div class="value" data-f="avg"></div><div class="delta" data-f="avgDelta"></div></div>
 </div>
 <div class="group">
-<div><a class="group-link" data-f="groupLink" target="_blank" rel="noopener">그룹방</a><b class="group-title" data-f="groupTitle">그룹방</b> · <span data-f="group"></span></div>
-<div>대화 수 <b data-f="groupMsgs">—</b> · <span data-f="peopleLabel">참여 인원</span> <b data-f="groupPeople">—</b><span data-f="groupDays"></span></div>
+<div class="group-row" data-f="groupRow">
+<div class="group-room">
+<img class="group-photo" data-f="groupPhoto" alt="" width="20" height="20" loading="lazy">
+<span class="group-photo group-photo-none" data-f="groupInitial" aria-hidden="true"></span>
+<svg class="group-lock" data-f="groupLock" role="img" aria-label="비공개 그룹방" width="12" height="12" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="11" rx="2" fill="currentColor"></rect><path d="M8 11V7.5a4 4 0 0 1 8 0V11" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"></path></svg>
+<a class="group-name" data-f="groupLink" target="_blank" rel="noopener"></a>
+<b class="group-name" data-f="groupTitle"></b>
+<span data-f="groupNone">No group</span>
+</div>
+<div class="group-stats">대화 수 <b data-f="groupMsgs">—</b> · <span data-f="peopleLabel">참여 인원</span> <b data-f="groupPeople">—</b><span data-f="groupDays"></span></div>
+</div>
 </div>
 </article>
 </template>

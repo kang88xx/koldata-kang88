@@ -9,12 +9,14 @@ data/kols.csv 에 등록된 공개 채널의 미리보기 페이지(t.me/s/<채�
   - data/groups_daily.csv   그룹방별·날짜별 대화 수 (collect_groups.py 가 만든 것을 읽기만 한다)
   - public/data/summary.json  사이트가 읽는 일별 집계
   - public/photos/<채널>.jpg   채널 프로필 이미지
+  - public/photos/groups/<채널>.jpg  그룹방 프로필 이미지 (공개 주소가 있는 방만 여기서 받는다)
 를 만든다. 표준 라이브러리만 쓴다. 날짜는 모두 한국 시간(KST) 기준.
 
 과거 기록을 한꺼번에 채우려면: python3 collector/collect.py --backfill 92  (92일 전까지 읽음)
 
 그룹방은 공개 페이지가 없어 여기서 수집하지 않는다. 주소가 확인된 그룹방은
-kols.csv 의 group_url 에 적어 두면 사이트에 링크로 나온다.
+kols.csv 의 group_url 에 적어 두면 사이트에 링크로 나온다. 그룹방 이름과 수집 계정이
+들어가 있는지는 join_groups.py 가 만든 data/group_rooms.csv 에서 읽는다.
 """
 import argparse
 import concurrent.futures as cf
@@ -27,6 +29,7 @@ import sys
 import time
 import urllib.error
 import urllib.request
+import zlib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -37,8 +40,10 @@ COVERAGE_CSV = ROOT / 'data' / 'coverage.csv'
 DAILY_CSV = ROOT / 'data' / 'daily.csv'
 GROUPS_DAILY_CSV = ROOT / 'data' / 'groups_daily.csv'  # collect_groups.py 가 만든다
 GROUPS_CSV = ROOT / 'data' / 'groups.csv'
+GROUP_ROOMS_CSV = ROOT / 'data' / 'group_rooms.csv'  # join_groups.py 가 만든다 (그룹방 이름, 수집 계정이 들어가 있는지)
 SUMMARY_JSON = ROOT / 'public' / 'data' / 'summary.json'
 PHOTO_DIR = ROOT / 'public' / 'photos'
+GROUP_PHOTO_DIR = PHOTO_DIR / 'groups'  # 그룹방 프로필 이미지 (<채널>.jpg)
 
 KST = dt.timezone(dt.timedelta(hours=9))
 LOOKBACK_DAYS = 4    # 조회수가 계속 오르므로 최근 며칠은 매번 다시 읽는다 (새 채널도 여기서 시작)
@@ -57,6 +62,7 @@ DAILY_FIELDS = ['channel', 'date', 'posts', 'forwarded', 'views', 'viewed', 'rea
 CHANNEL_RE = re.compile(r'^[A-Za-z0-9_]{4,64}$')
 TWITTER_RE = re.compile(r'^[A-Za-z0-9_]{1,15}$')
 GROUP_URL_RE = re.compile(r'^https://t\.me/[A-Za-z0-9_+/\-]{2,80}$')
+GROUP_NAME_RE = re.compile(r'^https://t\.me/([A-Za-z][A-Za-z0-9_]{3,31})/?$')  # 공개 주소가 있는 그룹방
 
 
 def fetch(url, binary=False):
@@ -207,9 +213,9 @@ def write_csv(path, fields, rows):
     tmp.replace(path)
 
 
-def save_photo(channel, url):
+def save_photo(channel, url, folder=PHOTO_DIR):
     """프로필 이미지를 내려받는다. 내용이 바뀌었을 때만 파일을 다시 쓴다."""
-    target = PHOTO_DIR / f'{channel}.jpg'
+    target = folder / f'{channel}.jpg'
     try:
         data = fetch(url, binary=True)
     except RuntimeError:
@@ -217,9 +223,35 @@ def save_photo(channel, url):
     if not data.startswith(b'\xff\xd8'):  # JPEG 가 아니면 쓰지 않는다
         return target.exists()
     if not target.exists() or target.read_bytes() != data:
-        PHOTO_DIR.mkdir(parents=True, exist_ok=True)
+        folder.mkdir(parents=True, exist_ok=True)
         target.write_bytes(data)
     return True
+
+
+def group_photo_job(kol, today):
+    """공개 주소가 있는 그룹방 가운데 이번에 프로필 이미지를 받을 곳이면 (채널, 그룹방 이름)을 돌려준다.
+    아직 이미지가 없는 방은 바로, 있는 방은 일주일에 하루(방마다 정해진 요일)만 다시 받아 바뀐 이미지를 따라간다.
+    주소가 없는 비공개 방의 이미지는 텔레그램 계정으로만 볼 수 있어 join_groups.py 가 받는다."""
+    channel = kol['channel']
+    match = GROUP_NAME_RE.match((kol.get('group_url') or '').strip())
+    if not match or not CHANNEL_RE.match(channel):
+        return None
+    if ((GROUP_PHOTO_DIR / f'{channel}.jpg').exists()
+            and zlib.crc32(channel.encode()) % 7 != today.weekday()):
+        return None
+    return channel, match.group(1)
+
+
+def fetch_group_photo(job):
+    """그룹방 공개 페이지(t.me/<이름>)에서 프로필 이미지를 받는다. 못 받으면 있던 파일을 그대로 둔다."""
+    channel, name = job
+    try:
+        page = fetch(f'https://t.me/{name}')
+    except RuntimeError:
+        return
+    photo = re.search(r'tgme_page_photo_image[^>]*\bsrc="(https://[^"]+)"', page)
+    if photo:
+        save_photo(channel, html.unescape(photo.group(1)), GROUP_PHOTO_DIR)
 
 
 class PostStore:
@@ -407,6 +439,11 @@ def main():
             ok_count += 1
             print(f'[완료] {entry["name"]} (@{channel}): 글 {len(result["posts"])}개 읽음, '
                   f'구독자 {info.get("subscribers")}', flush=True)
+        # 그룹방 프로필 이미지 (공개 주소가 있는 방만)
+        photo_jobs = [job for job in (group_photo_job(entry['kol'], today) for entry in entries) if job]
+        list(pool.map(fetch_group_photo, photo_jobs))
+        if photo_jobs:
+            print(f'그룹방 이미지 {len(photo_jobs)}곳 확인', flush=True)
 
     if ok_count == 0:
         sys.exit('모든 채널 수집에 실패했습니다. 기존 데이터는 그대로 둡니다.')
@@ -453,6 +490,7 @@ def main():
 
     history_start = today - dt.timedelta(days=HISTORY_DAYS)
     group_state = {r['channel']: r for r in read_csv(GROUPS_CSV)}
+    group_rooms = {r['channel']: r for r in read_csv(GROUP_ROOMS_CSV)}
     group_daily = {}
     for row in read_csv(GROUPS_DAILY_CSV):
         group_daily.setdefault(row['channel'], {})[row['date']] = row
@@ -522,6 +560,11 @@ def main():
             group_partial = {'date': g_last.isoformat(),
                              'messages': int(row['messages']) if row else 0,
                              'speakers': int(row['speakers']) if row else 0}
+        # 그룹방 한 줄에 쓰는 것: 이름, 프로필 이미지, 비공개(공개 주소가 없는 방)인지, 수집 계정이 들어가 있는지
+        has_group = bool(group_url) or group_status == '비공개'
+        room = group_rooms.get(channel) or {}
+        group_title = ((room.get('group_title') or state.get('group_title') or '').strip() or None) if has_group else None
+        group_joined = {'예': True, '아니오': False}.get((room.get('joined') or '').strip()) if has_group else None
         summary_kols.append({
             'name': entry['name'],
             'channel': channel,
@@ -532,6 +575,11 @@ def main():
             'twitter_url': f'https://x.com/{twitter}' if twitter else None,
             'group_status': group_status,
             'group_url': group_url or None,
+            'group_title': group_title,
+            'group_photo': (f'photos/groups/{channel}.jpg'
+                            if has_group and (GROUP_PHOTO_DIR / f'{channel}.jpg').exists() else None),
+            'group_private': has_group and not GROUP_NAME_RE.match(group_url),
+            'group_joined': group_joined,
             'promo_unfit': promo_unfit,
             'group': group,
             'group_partial': group_partial,

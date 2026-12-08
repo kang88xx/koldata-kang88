@@ -11,13 +11,18 @@
   - 아직 들어가 있지 않은 방에 들어간다. 승인이 필요한 방은 입장 신청만 해 둔다
   - 들어가 있는 방을 'Group' 폴더에 넣는다. 100개가 차면 'Group 2', 'Group 3' ... 폴더에 이어 담는다
   - 새로 찾은 공개 그룹방 주소는 data/kols.csv 에 적는다 (주소가 없는 연결방은 '비공개'로 표시)
+  - 그룹방마다 이름과 계정이 들어가 있는지를 data/group_rooms.csv 에 적는다. 사이트가 그룹방 이름을 보여 주고
+    계정이 들어가지 못한 방을 주황색으로 표시하는 데 쓴다
+  - 공개 주소가 없는 그룹방의 프로필 이미지를 public/photos/groups/<채널>.jpg 로 받는다
+    (공개 주소가 있는 방의 이미지는 collect.py 가 공개 페이지에서 받는다)
 
 하지 않는 일
   - 글을 쓰지 않는다. 방에 들어갈 때 인증 봇이 버튼을 누르라고 해도 누르지 않는다
   - 텔레그램이 속도를 늦추라고 하거나(대기 요청) 평소와 다른 오류가 나면 그 자리에서 멈춘다.
     다시 시도하지 않으며, 한 번에 들어가는 방 수와 간격도 일부러 느리게 잡아 두었다
 
-누가 어느 방에 들어갔는지는 저장소에 남기지 않는다. 진행 기록은 ~/.kol-telegram/join_log.json 에만 둔다.
+수집 계정이 어느 방에 들어가 있는지는 data/group_rooms.csv 로 저장소와 사이트에 드러난다 (사이트 표시에 쓰기로 함).
+언제 들어갔고 신청했는지의 진행 기록은 ~/.kol-telegram/join_log.json 에만 둔다.
 """
 import argparse
 import csv
@@ -27,6 +32,7 @@ import random
 import re
 import sys
 import time
+import zlib
 from pathlib import Path
 
 import collect_groups as g
@@ -34,6 +40,9 @@ import collect_groups as g
 SUMMARY_JSON = g.ROOT / 'public' / 'data' / 'summary.json'
 JOIN_LOG = g.HOME / 'join_log.json'
 REPORT_JSON = g.HOME / 'join_report.json'  # 마지막 실행에서 채널마다 본 결과 (정리표용, 저장소 밖)
+ROOMS_CSV = g.ROOT / 'data' / 'group_rooms.csv'  # 그룹방 이름과 계정이 들어가 있는지 (사이트 표시용)
+ROOMS_FIELDS = ['channel', 'group_title', 'joined']
+GROUP_PHOTO_DIR = g.ROOT / 'public' / 'photos' / 'groups'
 FOLDER_TITLE = 'Group'
 OLD_FOLDER_TITLES = ('그룹방수집',)  # 예전 이름: 찾으면 새 이름으로 바꾼다
 READ_PAUSE = 2.0          # 채널 하나를 살펴본 뒤 쉬는 시간(초)
@@ -82,6 +91,7 @@ def survey(client, channel, row, functions, types):
             found['chat'], found['member'] = invite.chat, True
         else:
             found['approval'] = bool(getattr(invite, 'request_needed', False))
+            found['title'] = getattr(invite, 'title', '') or ''
         return found
     if match:
         found['source'] = '확인된 주소'
@@ -95,6 +105,11 @@ def survey(client, channel, row, functions, types):
         if chat is None:
             found['problem'] = '연결된 대화방 없음'
             return found
+    if isinstance(chat, types.ChannelForbidden):
+        # 계정이 내보내졌거나 막힌 방: 이름만 알 수 있다
+        found['problem'], found['forbidden'] = '들어갈 수 없는 방', True
+        found['title'] = getattr(chat, 'title', '') or ''
+        return found
     if not isinstance(chat, types.Channel) or not chat.megagroup:
         found['problem'] = '대화방이 아님'
         return found
@@ -223,6 +238,61 @@ def save_urls(found_list):
     return changed
 
 
+def save_rooms(found_list):
+    """그룹방마다 이름과 계정이 들어가 있는지를 data/group_rooms.csv 에 적는다. 반환: 적혀 있는 방 수.
+    이번에 살펴본 채널의 줄만 바꾸고(중간에 멈춰도 나머지는 지난 기록이 남는다),
+    kols.csv 에서 빠진 채널의 줄은 지운다."""
+    rooms = {r['channel']: r for r in g.read_csv(ROOMS_CSV)}
+    for f in found_list:
+        chat = f.get('chat')
+        if chat is None and not f.get('invite') and not f.get('forbidden'):
+            # 그룹방이 없다고 확인된 채널은 줄을 지우고, 잠깐 찾지 못한 채널은 지난 기록을 그대로 둔다
+            if f.get('problem') in ('연결된 대화방 없음', '대화방이 아님'):
+                rooms.pop(f['channel'], None)
+            continue
+        title = (getattr(chat, 'title', '') if chat is not None else f.get('title')) or ''
+        if not title:
+            title = (rooms.get(f['channel']) or {}).get('group_title', '')
+        rooms[f['channel']] = {'channel': f['channel'], 'group_title': title,
+                               'joined': '예' if f.get('member') else '아니오'}
+    listed = {(r.get('channel') or '').strip().lstrip('@') for r in g.read_csv(g.KOLS_CSV)}
+    rows = sorted((r for r in rooms.values() if r['channel'] in listed), key=lambda r: r['channel'])
+    g.write_csv(ROOMS_CSV, ROOMS_FIELDS, rows)
+    return len(rows)
+
+
+def save_photo(client, found, types, errors):
+    """공개 주소가 없는 그룹방의 프로필 이미지를 받는다 (작은 크기). 반환: 새로 받았으면 True.
+    이미지가 없는 방은 바로, 있는 방은 일주일에 하루(방마다 정해진 요일)만 다시 받는다.
+    계정이 들어가 있지 않아 받을 수 없는 방은 조용히 넘어간다. 대기 요청(FloodWaitError)은 그대로 올려 보낸다.
+    kols.csv 에 공개 주소가 적힌 방은 collect.py 가 받으므로 건드리지 않는다 (같은 파일을 두 곳에서 쓰지 않게)."""
+    chat = found.get('chat')
+    if chat is None or found.get('public_name') or found.get('source') == '확인된 주소':
+        return False
+    if isinstance(getattr(chat, 'photo', None), (type(None), types.ChatPhotoEmpty)):
+        return False
+    target = GROUP_PHOTO_DIR / f'{found["channel"]}.jpg'
+    if target.exists() and zlib.crc32(found['channel'].encode()) % 7 != dt.datetime.now(g.KST).weekday():
+        return False
+    GROUP_PHOTO_DIR.mkdir(parents=True, exist_ok=True)
+    tmp = target.with_name(target.name + '.tmp')
+    try:
+        saved = client.download_profile_photo(chat, file=str(tmp), download_big=False)
+    except errors.FloodWaitError:
+        tmp.unlink(missing_ok=True)
+        raise
+    except (errors.RPCError, ValueError, OSError):
+        saved = None
+    if not saved or not tmp.exists() or not tmp.read_bytes().startswith(b'\xff\xd8'):  # JPEG 가 아니면 쓰지 않는다
+        tmp.unlink(missing_ok=True)
+        return False
+    if target.exists() and target.read_bytes() == tmp.read_bytes():
+        tmp.unlink()
+        return False
+    tmp.replace(target)
+    return True
+
+
 def write_report(found_list, log):
     """채널마다 그룹방을 어떻게 찾았고 지금 어떤 상태인지 저장소 밖 JSON 으로 남긴다."""
     rows = []
@@ -230,7 +300,8 @@ def write_report(found_list, log):
         chat = f.get('chat')
         entry = log.get(f['channel'], {})
         rows.append({'rank': f.get('rank'), 'channel': f['channel'], 'views': f.get('views'),
-                     'source': f.get('source', ''), 'group_title': getattr(chat, 'title', '') if chat else '',
+                     'source': f.get('source', ''),
+                     'group_title': (getattr(chat, 'title', '') if chat else f.get('title')) or '',
                      'public_name': f.get('public_name') or '', 'approval': f.get('approval', False),
                      'member': f.get('member', False), 'state': f.get('state', ''),
                      'result': f.get('result', ''), 'log_result': entry.get('result', ''),
@@ -263,6 +334,7 @@ def main():
         sys.exit('로그인이 풀렸습니다. collector/telegram_login.py 를 다시 실행해 주세요.')
 
     found_list, joined, requested, stopped = [], 0, 0, None
+    photos, photos_on = 0, args.apply or args.folder  # 살펴보기만 할 때는 파일을 쓰지 않는다
     try:
         for rank, (channel, views, row) in enumerate(weekly_top(args.top), 1):
             try:
@@ -279,6 +351,12 @@ def main():
             print(f'{rank:>2}. @{channel} 주간 조회수 {views:,} | {found["source"] or "-"} | '
                   f'{"공개" if found["public_name"] else "비공개" if found["chat"] is not None or found["invite"] else "-"} | {state}',
                   flush=True)
+            if photos_on:
+                try:
+                    photos += save_photo(client, found, types, errors)
+                except errors.FloodWaitError as exc:
+                    stopped = f'그룹방 이미지를 받는 중 텔레그램이 {exc.seconds}초 기다리라고 함'
+                    break
             time.sleep(READ_PAUSE)
 
         targets = [f for f in found_list if f['state'].startswith('들어갈 대상')]
@@ -318,6 +396,7 @@ def main():
                     print(f'폴더를 만들지 못함 ({type(exc).__name__})')
             changed = save_urls(found_list)
             print(f'kols.csv 에 새로 적은 그룹방 {changed}개')
+            print(f'group_rooms.csv 에 적힌 그룹방 {save_rooms(found_list)}개, 새로 받은 이미지 {photos}개')
     finally:
         client.disconnect()
         write_report(found_list, log)

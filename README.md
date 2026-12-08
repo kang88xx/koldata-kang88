@@ -14,6 +14,8 @@
 | `data/coverage.csv` | 채널별로 빠짐없이 읽기 시작한 날짜와 마지막 수집 성공 시각. 그 사이 날짜만 집계에 씁니다. |
 | `data/daily.csv` | 채널별·날짜별 집계(게시 수, 전달 글, 조회수, 반응). 주·월·3개월 실적은 이 표를 더해 냅니다. |
 | `data/groups_daily.csv`, `data/groups.csv` | 그룹방별·날짜별 대화 수와 참여 인원, 그룹방별 수집 상태. |
+| `data/group_rooms.csv` | 그룹방 이름과 수집 계정이 그 방에 들어가 있는지. `collector/join_groups.py` 가 매일 밤 갱신합니다. |
+| `public/photos/groups/<채널>.jpg` | 그룹방 프로필 이미지. 공개 주소가 있는 방은 `collect.py`, 없는 방은 `join_groups.py` 가 받습니다. |
 | `collector/collect_groups.py`, `collector/telegram_login.py` | 그룹방 수집기와 텔레그램 로그인 스크립트. |
 | `collector/run_groups.sh`, `collector/register_task.ps1`, `collector/join_groups.py` | 그룹방 수집 자동 실행, 그 예약 등록, 그룹방 입장 스크립트. |
 | `public/` | 사이트 파일. `public/data/summary.json` 이 화면에 쓰이는 일별 집계입니다. |
@@ -41,7 +43,8 @@ kol,channel,twitter,group_status,group_url,group_note,promo
 - 조회수는 수집 시점까지의 누적값입니다. 최근 4일은 수집할 때마다 다시 읽어 갱신합니다.
 - 구독자 수는 공개 페이지가 `48.5K` 처럼 줄여서 보여 주는 값이라 백 단위까지만 정확합니다.
 - 공개 미리보기가 꺼진 채널과 그룹방은 이 방식으로 수집되지 않습니다. 그룹방은 수집 계정이 준비되면 추가합니다.
-- 그룹방 주소가 확인되면 `group_url` 에 적습니다. 사이트의 "그룹방" 글자가 그 주소로 가는 링크가 됩니다.
+- 그룹방 주소가 확인되면 `group_url` 에 적습니다. 사이트 칸의 그룹방 이름이 그 주소로 가는 링크가 됩니다.
+- 사이트 칸의 그룹방 줄은 사진 · 이름 · 대화 수를 한 줄로 보여 줍니다. 공개 주소가 없는 방에는 자물쇠가 붙고, 수집 계정이 들어가지 못한 방은 옅은 주황 바탕으로 표시됩니다. 연결된 그룹방이 없는 채널은 `No group` 으로 나옵니다.
 
 ## 기간별 실적
 

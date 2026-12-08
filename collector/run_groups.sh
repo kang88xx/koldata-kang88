@@ -26,15 +26,23 @@ run() {
   done
   "$BASE/venv/bin/python" collector/collect_groups.py
   # 입장 신청이 승인된 방을 'Group' 폴더와 목록에 반영한다 (새로 들어가지는 않는다).
+  # 그룹방 이름·들어가 있는지(data/group_rooms.csv)와 비공개 방의 프로필 이미지도 여기서 갱신된다.
   # 상위 몇 곳만이 아니라 등록된 채널 전체를 살펴본다 (채널 225개에 9분쯤)
   "$BASE/venv/bin/python" collector/join_groups.py --top 1000 --folder | tail -n 3
-  git add data/groups.csv data/groups_daily.csv data/kols.csv
+  git add data/groups.csv data/groups_daily.csv data/kols.csv data/group_rooms.csv
+  [ -d public/photos/groups ] && git add public/photos/groups
   if git diff --cached --quiet; then
     echo "바뀐 내용 없음"
     return 0
   fi
   git commit --quiet -m "data: $(TZ=Asia/Seoul date '+%Y-%m-%d %H:%M') 그룹방 수집"
-  git pull --rebase --quiet && git push --quiet && echo "저장소에 올림" || echo "올리지 못함 (다음 실행 때 다시 시도)"
+  if git pull --rebase --quiet && git push --quiet; then
+    echo "저장소에 올림"
+  else
+    # 합치다 멈춘 채로 두면 다음 실행부터 저장소를 받지 못하므로 되돌려 둔다
+    git rebase --abort 2>/dev/null
+    echo "올리지 못함 (다음 실행 때 다시 시도)"
+  fi
 }
 
 run >> "$LOG" 2>&1
