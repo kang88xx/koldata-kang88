@@ -5,10 +5,13 @@
     ~/.kol-telegram/venv/bin/python collector/join_groups.py --top 50           # 무엇을 할지 보기만
     ~/.kol-telegram/venv/bin/python collector/join_groups.py --top 50 --apply   # 실제로 들어가기
     ~/.kol-telegram/venv/bin/python collector/join_groups.py --top 50 --folder  # 승인된 방을 폴더에 반영만
+    ~/.kol-telegram/venv/bin/python collector/join_groups.py --top 1000 --apply --retry-days 3  # 승인 안 된 신청을 다시 넣기
 
 하는 일
   - 채널마다 그룹방을 찾는다: data/kols.csv 의 group_url, 없으면 채널에 연결된 대화방
   - 아직 들어가 있지 않은 방에 들어간다. 승인이 필요한 방은 입장 신청만 해 둔다
+  - --retry-days 를 주면 새 방에는 들어가지 않고, 신청한 지 그 일수가 지나도 승인되지 않은 방에만 다시 신청한다.
+    사람이 직접 신청해 둔 방(join_log.json 에 "by": "직접")은 건드리지 않는다
   - 들어가 있는 방을 'Group' 폴더에 넣는다. 100개가 차면 'Group 2', 'Group 3' ... 폴더에 이어 담는다
   - 새로 찾은 공개 그룹방 주소는 data/kols.csv 에 적는다 (주소가 없는 연결방은 '비공개'로 표시)
   - 그룹방마다 이름과 계정이 들어가 있는지를 data/group_rooms.csv 에 적는다. 사이트가 그룹방 이름을 보여 주고
@@ -49,6 +52,7 @@ READ_PAUSE = 2.0          # 채널 하나를 살펴본 뒤 쉬는 시간(초)
 JOIN_PAUSE = (150, 270)   # 방 하나에 들어간 뒤 쉬는 시간(초) 범위
 MAX_JOINS = 15            # 한 번 실행에서 들어가는 방 수의 기본 상한 (--max-joins 로 바꿈)
 FOLDER_LIMIT = 100        # 폴더 하나에 넣을 수 있는 대화 수 (넘치면 'Group 2' 처럼 폴더를 더 만든다)
+RETRY = '입장 신청해 둠 (다시 신청할 대상)'
 
 
 class Stop(Exception):
@@ -120,13 +124,32 @@ def survey(client, channel, row, functions, types):
     return found
 
 
-def state_of(found, entry):
-    """살펴본 결과와 지난 입장 기록(entry)으로 이 방을 어떻게 할지 정한다."""
+def waited_days(entry, now=None):
+    """마지막으로 신청한 뒤 지난 날수. 신청 시각을 알 수 없으면 0"""
+    try:
+        at = dt.datetime.fromisoformat(entry.get('at') or '')
+    except ValueError:
+        return 0
+    if at.tzinfo is None:
+        at = at.replace(tzinfo=g.KST)
+    return ((now or dt.datetime.now(g.KST)) - at) / dt.timedelta(days=1)
+
+
+def state_of(found, entry, retry_days=0, now=None):
+    """살펴본 결과와 지난 입장 기록(entry)으로 이 방을 어떻게 할지 정한다.
+    retry_days 가 있으면, 신청한 지 그 일수가 지나도 승인되지 않은 방을 다시 신청할 대상으로 본다."""
     if found['problem']:
         return found['problem']
     if found['member']:
         return '이미 들어가 있음'
     if entry.get('result') == '신청':
+        if entry.get('approved'):
+            # 신청이 승인돼 들어갔는데 지금은 방에 없다: 내보내진 방이라 다시 신청하지 않는다
+            return '들어갔다가 빠짐 (다시 시도 안 함)'
+        if entry.get('by') == '직접':
+            return '입장 신청해 둠 (직접 신청, 승인 대기)'
+        if retry_days and waited_days(entry, now) >= retry_days:
+            return RETRY
         return '입장 신청해 둠 (승인 대기)'
     if entry.get('result') == '입장':
         # 들어갔는데 지금은 방에 없다: 인증 봇이 내보냈거나 직접 나간 방이라 다시 들어가지 않는다
@@ -319,7 +342,11 @@ def main():
                         help='새로 들어가지는 않고, 들어가 있는 방으로 폴더와 kols.csv 만 맞춘다 (승인된 방 반영용)')
     parser.add_argument('--max-joins', type=int, default=MAX_JOINS, metavar='개수',
                         help=f'이번 실행에서 들어가거나 신청할 방 수의 상한 (기본 {MAX_JOINS})')
+    parser.add_argument('--retry-days', type=float, default=0, metavar='일수',
+                        help='새 방에는 들어가지 않고, 신청한 지 이 일수가 지나도 승인되지 않은 방에만 다시 신청한다')
     args = parser.parse_args()
+    if args.retry_days < 0:
+        parser.error('--retry-days 는 0 이상이어야 합니다')
 
     from telethon import errors, functions, types, utils
     from telethon.sync import TelegramClient
@@ -335,6 +362,7 @@ def main():
 
     found_list, joined, requested, stopped = [], 0, 0, None
     photos, photos_on = 0, args.apply or args.folder  # 살펴보기만 할 때는 파일을 쓰지 않는다
+    approvals = 0  # 이번에 승인된 것을 처음 본 방 수
     try:
         for rank, (channel, views, row) in enumerate(weekly_top(args.top), 1):
             try:
@@ -347,7 +375,12 @@ def main():
                          'public_name': None, 'source': '', 'problem': f'찾지 못함 ({type(exc).__name__})'}
             found['rank'], found['views'] = rank, views
             found_list.append(found)
-            state = found['state'] = state_of(found, log.get(channel, {}))
+            entry = log.get(channel, {})
+            if found['member'] and entry.get('result') == '신청' and not entry.get('approved'):
+                # 신청이 승인된 것을 적어 둔다: 나중에 방에서 빠져도 다시 신청하지 않게
+                entry['approved'] = dt.datetime.now(g.KST).isoformat(timespec='seconds')
+                approvals += 1
+            state = found['state'] = state_of(found, entry, args.retry_days)
             print(f'{rank:>2}. @{channel} 주간 조회수 {views:,} | {found["source"] or "-"} | '
                   f'{"공개" if found["public_name"] else "비공개" if found["chat"] is not None or found["invite"] else "-"} | {state}',
                   flush=True)
@@ -359,9 +392,16 @@ def main():
                     break
             time.sleep(READ_PAUSE)
 
-        targets = [f for f in found_list if f['state'].startswith('들어갈 대상')]
+        if args.retry_days:
+            targets = [f for f in found_list if f['state'] == RETRY]
+        else:
+            targets = [f for f in found_list if f['state'].startswith('들어갈 대상')]
+        if approvals and photos_on:
+            JOIN_LOG.write_text(json.dumps(log, ensure_ascii=False), encoding='utf-8')
+            JOIN_LOG.chmod(0o600)
         print(f'\n살펴본 채널 {len(found_list)}개: 그룹방 있음 {sum(1 for f in found_list if not f["problem"])}, '
-              f'이미 들어가 있음 {sum(1 for f in found_list if f["member"])}, 들어갈 대상 {len(targets)}', flush=True)
+              f'이미 들어가 있음 {sum(1 for f in found_list if f["member"])}, '
+              f'{"다시 신청할 대상" if args.retry_days else "들어갈 대상"} {len(targets)}', flush=True)
 
         if args.apply and not args.folder and not stopped:
             batch = targets[:args.max_joins]
@@ -371,7 +411,12 @@ def main():
                 except Stop as exc:
                     stopped = f'@{found["channel"]} 에서 멈춤: {exc}'
                     break
-                log[found['channel']] = {'result': result, 'at': dt.datetime.now(g.KST).isoformat(timespec='seconds')}
+                entry = {'result': result, 'at': dt.datetime.now(g.KST).isoformat(timespec='seconds')}
+                before = log.get(found['channel'], {})
+                if before.get('result') == '신청':  # 다시 신청: 처음 신청한 때와 신청 횟수를 남긴다
+                    entry['first'] = before.get('first') or before.get('at', '')
+                    entry['tries'] = before.get('tries', 1) + 1
+                log[found['channel']] = entry
                 JOIN_LOG.write_text(json.dumps(log, ensure_ascii=False), encoding='utf-8')
                 JOIN_LOG.chmod(0o600)
                 if result == '입장':

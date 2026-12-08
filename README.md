@@ -80,7 +80,9 @@ python3 collector/collect.py --backfill 92
    ```
    ~/.kol-telegram/venv/bin/python collector/join_groups.py --top 50           (무엇을 할지 보기만)
    ~/.kol-telegram/venv/bin/python collector/join_groups.py --top 50 --apply
+   ~/.kol-telegram/venv/bin/python collector/join_groups.py --top 1000 --apply --retry-days 3   (승인 안 된 신청 다시 넣기)
    ```
+   `--retry-days 3` 을 주면 새 방에는 들어가지 않고, 신청한 지 3일이 지나도 승인되지 않은 방에만 다시 신청합니다. 사람이 직접 신청해 둔 방은 `~/.kol-telegram/join_log.json` 의 그 채널 기록(`"result": "신청"`)에 `"by": "직접"` 을 더해 두면 건드리지 않습니다. 신청이 승인됐다가 방에서 빠진 곳에도 다시 신청하지 않습니다.
 
 - 저장하는 것은 날짜별 개수뿐입니다. 대화 내용과 참여자가 누구인지는 저장하지 않습니다.
 - 대화 수는 사람이 쓴 메시지 수입니다. 입장·퇴장 알림, 봇이 쓴 글, 연결된 채널의 글이 자동으로 넘어온 것은 뺍니다.
