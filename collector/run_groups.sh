@@ -20,7 +20,9 @@ run() {
   # PC를 막 켠 직후에는 인터넷이 아직 안 될 수 있어 몇 번 다시 해 본다
   local try
   for try in 1 2 3 4 5 6; do
-    git pull --ff-only --quiet && break
+    # 지난번에 올리지 못한 집계가 남아 있어도 막히지 않게, 새로 받은 것 위에 다시 얹는다
+    git pull --rebase --autostash --quiet && break
+    git rebase --abort 2>/dev/null
     [ "$try" = 6 ] && { echo "저장소를 받지 못함"; return 1; }
     sleep 30
   done
@@ -36,7 +38,7 @@ run() {
     return 0
   fi
   git commit --quiet -m "data: $(TZ=Asia/Seoul date '+%Y-%m-%d %H:%M') 그룹방 수집"
-  if git pull --rebase --quiet && git push --quiet; then
+  if git pull --rebase --autostash --quiet && git push --quiet; then
     echo "저장소에 올림"
   else
     # 합치다 멈춘 채로 두면 다음 실행부터 저장소를 받지 못하므로 되돌려 둔다
