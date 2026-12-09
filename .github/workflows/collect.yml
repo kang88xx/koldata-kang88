@@ -25,7 +25,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
+      # 올린 시점의 커밋이 아니라 지금의 main 을 받는다. 줄 서 있다가 도는 동안 다른 수집이 먼저 올라가면
+      # 옛 커밋에서 만든 데이터가 새 데이터와 부딪혀 저장에 실패한다
       - uses: actions/checkout@v7
+        with:
+          ref: main
 
       - name: 채널 수집
         run: python3 collector/collect.py
