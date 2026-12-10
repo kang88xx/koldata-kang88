@@ -76,7 +76,7 @@ def hold_session():
 
 def find_linked(client, channel, functions, types):
     """주소가 없는 그룹방: 채널에 연결된 대화방을 찾는다. 반환: (그룹방, 문제 설명)"""
-    full = client(functions.channels.GetFullChannelRequest(client.get_entity(channel)))
+    full = client(functions.channels.GetFullChannelRequest(client.get_input_entity(channel)))
     linked = full.full_chat.linked_chat_id
     chat = next((c for c in full.chats if c.id == linked), None) if linked else None
     if not isinstance(chat, types.Channel) or not chat.megagroup:
@@ -86,7 +86,7 @@ def find_linked(client, channel, functions, types):
     return chat, None
 
 
-def find_group(client, url, functions, types):
+def find_group(client, channel, url, functions, types):
     """주소에서 그룹방을 찾는다. 반환: (그룹방, 문제 설명)"""
     match = GROUP_URL_RE.match(url)
     if not match:
@@ -97,7 +97,12 @@ def find_group(client, url, functions, types):
             return None, '초대 링크 방이라 수집 계정이 먼저 들어가 있어야 함'
         chat = invite.chat
     else:
-        chat = client.get_entity(match.group('name'))
+        try:
+            # 이름으로 찾기(ResolveUsername)는 텔레그램이 엄격히 막으므로, 한 번 찾은 방은 세션에 저장된 정보를 쓴다
+            chat = client.get_entity(client.get_input_entity(match.group('name')))
+        except ValueError:
+            # 그룹방이 공개 주소를 없애거나 바꿨다: 채널에 연결된 대화방에서 다시 찾는다
+            return find_linked(client, channel, functions, types)
     if isinstance(chat, types.Channel) and not chat.megagroup:
         return None, '대화방이 아니라 채널임'
     if not isinstance(chat, (types.Channel, types.Chat)):
@@ -184,7 +189,7 @@ def main():
                     start, fresh = last, False
             since = dt.datetime.combine(start, dt.time(), KST)
             try:
-                chat, problem = (find_group(client, url, functions, types) if url
+                chat, problem = (find_group(client, channel, url, functions, types) if url
                                  else find_linked(client, channel, functions, types))
                 if problem:
                     row['error'] = problem

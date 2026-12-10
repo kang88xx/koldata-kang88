@@ -99,8 +99,12 @@ def survey(client, channel, row, functions, types):
         return found
     if match:
         found['source'] = '확인된 주소'
-        chat = client.get_entity(client.get_input_entity(match.group('name')))
-    else:
+        try:
+            chat = client.get_entity(client.get_input_entity(match.group('name')))
+        except ValueError:
+            # 그룹방이 공개 주소를 없애거나 바꿨다: 채널에 연결된 대화방에서 다시 찾고, 적어 둔 주소를 고친다
+            match, found['url_gone'] = None, True
+    if not match:
         found['source'] = '연결된 대화방'
         entity = client.get_input_entity(channel)
         full = client(functions.channels.GetFullChannelRequest(entity))
@@ -242,14 +246,14 @@ def save_urls(found_list):
     changed = 0
     for row in rows:
         found = by_channel.get((row.get('channel') or '').strip().lstrip('@'))
-        if not found or (row.get('group_url') or '').strip():
+        old_url = (row.get('group_url') or '').strip()
+        if not found or (old_url and not found.get('url_gone')):
             continue
-        if found['public_name']:
-            row['group_url'], row['group_status'] = f'https://t.me/{found["public_name"]}', '확인'
-        elif row.get('group_status') != '비공개':
-            row['group_status'] = '비공개'
-        else:
+        # 공개 주소가 있으면 그 주소로, 없으면 '비공개'로 적는다 (없어진 옛 주소는 지운다)
+        url, status = (f'https://t.me/{found["public_name"]}', '확인') if found['public_name'] else ('', '비공개')
+        if old_url == url and row.get('group_status') == status:
             continue
+        row['group_url'], row['group_status'] = url, status
         changed += 1
     if changed:
         tmp = g.KOLS_CSV.with_suffix('.tmp')
