@@ -564,7 +564,8 @@ def main():
         has_group = bool(group_url) or group_status == '비공개'
         room = group_rooms.get(channel) or {}
         group_title = ((room.get('group_title') or state.get('group_title') or '').strip() or None) if has_group else None
-        group_joined = {'예': True, '아니오': False}.get((room.get('joined') or '').strip()) if has_group else None
+        # 입장 기록에 줄이 없는 방(살펴볼 때 열지 못한 방)도 들어가지 못한 방으로 본다. 기록 파일이 없으면 알 수 없음
+        group_joined = ((room.get('joined') or '').strip() == '예') if has_group and group_rooms else None
         summary_kols.append({
             'name': entry['name'],
             'channel': channel,
