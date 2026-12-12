@@ -36,7 +36,7 @@
     [max, max / 2, 0].forEach(function (v) { axis.appendChild(el('span', '', K.compact(v))); });
     axis.setAttribute('aria-hidden', 'true');
     var plot = el('div', 'plot');
-    var bars = el('div', 'bars');
+    var bars = el('div', 'plot-bars');
     var tip = el('div', 'tip');
     tip.hidden = true;
     var ticks = el('div', 'xlabels');
@@ -50,6 +50,8 @@
       bar.style.height = pct + '%';
       if (i === labelIndex && value > 0) bar.appendChild(el('span', 'bar-label', K.num(value)));
       slot.appendChild(bar);
+      slot.tabIndex = 0;
+      slot.setAttribute('aria-label', it.name + ' ' + K.num(it.value));
       function show() {
         tip.replaceChildren(el('b', '', K.num(it.value)), document.createTextNode(it.name));
         tip.style.left = (slot.offsetLeft + slot.offsetWidth / 2) + 'px';
@@ -57,6 +59,8 @@
         tip.hidden = false;
       }
       slot.addEventListener('pointerenter', show);
+      slot.addEventListener('focus', show);
+      slot.addEventListener('blur', function () { tip.hidden = true; });
       slot.addEventListener('pointerleave', function () { tip.hidden = true; });
       bars.appendChild(slot);
       ticks.appendChild(el('span', '', it.tick || ''));
@@ -123,8 +127,9 @@
     tr.appendChild(head);
     var cells = sum ? [sum.posts, sum.forwarded, sum.views, sum.avg_views, sum.reactions]
       : [null, null, null, null, null];
-    if (withGroup) cells.push(group ? group.messages : null, group ? group.people : null);
+    if (withGroup) cells.push(group ? group.messages : null);
     cells.forEach(function (v) { tr.appendChild(el('td', '', K.num(v))); });
+    if (withGroup) tr.appendChild(el('td', '', K.ui.people(group)));
     return tr;
   }
 
@@ -147,6 +152,8 @@
     var cur = picked.cur, prev = picked.prev;
 
     document.getElementById('d-name').textContent = kol.name;
+    document.getElementById('d-star').innerHTML = K.ui.star(kol);
+    document.getElementById('d-promo').hidden = !kol.promo_unfit;
     var photo = document.getElementById('d-photo');
     photo.hidden = !kol.photo;
     var src = kol.photo || '';
@@ -156,8 +163,8 @@
     }
 
     var links = document.getElementById('d-links');
-    links.replaceChildren(link('텔레그램 채널', kol.channel_url));
-    if (kol.twitter_url) links.appendChild(link('X(트위터) @' + kol.twitter, kol.twitter_url));
+    links.replaceChildren(link('@' + kol.channel, kol.channel_url));
+    if (kol.twitter_url) links.appendChild(link('X @' + kol.twitter, kol.twitter_url));
     if (kol.group_url) links.appendChild(link('그룹방', kol.group_url));
     else links.appendChild(el('span', '', '그룹방 ' + (kol.group_status || '미확인')));
 
@@ -166,6 +173,8 @@
     error.textContent = kol.error ? '수집 문제: ' + kol.error : '';
 
     var withGroup = !!(kol.group || kol.group_partial);
+    var groupPicked = K.pickGroup(kol, data.confirmed_date, p);
+    document.getElementById('d-room').innerHTML = K.ui.room({ k: kol, g: groupPicked.cur });
     var hasData = !!(kol.series || kol.partial || withGroup);
     document.getElementById('d-empty').hidden = hasData;
     document.getElementById('d-data').hidden = !hasData;
@@ -179,22 +188,24 @@
       tile('구독자', kol.subscribers),
       tile('게시 수', cur && cur.posts, cur && cur.posts, prev && prev.posts, false),
       tile('총 조회수', cur && cur.views, cur && cur.views, prev && prev.views, true),
-      tile('평균 조회수', cur && cur.avg_views, cur && cur.avg_views, prev && prev.avg_views, true),
-      tile('전달 글', cur && cur.forwarded),
-      tile('반응', cur && cur.reactions)
+      tile('평균 조회수', cur && cur.avg_views, cur && cur.avg_views, prev && prev.avg_views, true)
     ];
+    var secondary = [tile('전달 글', cur && cur.forwarded), tile('반응', cur && cur.reactions)];
     if (withGroup) {
-      var g = K.pickGroup(kol, data.confirmed_date, p);
+      var g = groupPicked;
       var part = g.cur && !g.cur.full ? ' (' + g.cur.covered + '일치)' : '';
-      tiles.push(
+      secondary.push(
         tile('그룹방 대화 수' + part, g.cur && g.cur.messages,
           g.cur && g.cur.messages, g.prev && g.prev.messages, true),
         tile('그룹방 ' + K.peopleLabel(p), g.cur && g.cur.people,
           g.cur && g.cur.people, g.prev && g.prev.people, true)
       );
+      secondary[3].querySelector('.value').textContent = K.ui.people(g.cur);
     }
     var tileBox = document.getElementById('d-tiles');
     tileBox.replaceChildren.apply(tileBox, tiles);
+    var secondaryBox = document.getElementById('d-secondary');
+    secondaryBox.replaceChildren.apply(secondaryBox, secondary);
 
     var list = buckets(kol, data.confirmed_date, p);
     var weekly = p.key === 'quarter';
@@ -256,13 +267,20 @@
     rows.replaceChildren.apply(rows, trs);
   }
 
+  function detailURL(channel) {
+    var url = new URL(location.href);
+    url.searchParams.set('period', K.period().key);
+    url.hash = encodeURIComponent(channel);
+    return url.pathname + url.search + url.hash;
+  }
+
   function open(kol, data, fromNode, viaHistory) {
     opener = fromNode || null;
     shown = { kol: kol, data: data };
     fill(kol, data);
 
     /* 열 때 방문 기록을 하나 쌓아 두어, 뒤로 가기를 누르면 팝업만 닫히게 한다 */
-    var url = '#' + encodeURIComponent(kol.channel);
+    var url = detailURL(kol.channel);
     if (dlg.open || viaHistory) history.replaceState({ detail: true }, '', url);
     else history.pushState({ detail: true }, '', url);
     if (!dlg.open) dlg.showModal();
@@ -270,15 +288,19 @@
   }
 
   K.periodControl(document.getElementById('d-period'));
+  document.getElementById('d-period').setAttribute('aria-label', '상세 집계 기간');
   K.onPeriod(function () {
-    if (dlg.open && shown) fill(shown.kol, shown.data);
+    if (dlg.open && shown) {
+      fill(shown.kol, shown.data);
+      history.replaceState({ detail: true }, '', detailURL(shown.kol.channel));
+    }
   });
 
   var closedByBack = false;
   dlg.addEventListener('close', function () {
     if (!closedByBack && history.state && history.state.detail) history.back();
     closedByBack = false;
-    if (opener && document.contains(opener)) opener.focus();
+    if (opener && document.contains(opener)) opener.focus({ preventScroll: true });
     opener = null;
   });
   window.addEventListener('popstate', function () {

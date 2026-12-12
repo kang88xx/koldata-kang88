@@ -1,0 +1,77 @@
+/* 상세 창의 전체 실적과 차트. 공통 모달과 색상은 site.css를 따른다. */
+#detail { width: min(920px, 94vw); background: white; }
+#detail .d-head { align-items: center; }
+#detail .d-head .identity { min-width: 0; }
+#detail .d-head h2 { margin: 0; }
+#detail .d-links { display: flex; flex-wrap: wrap; gap: 3px 10px; color: var(--sub); font-size: 12px; margin-top: 4px; }
+#detail .d-links a { display: inline-block; overflow-wrap: anywhere; }
+#d-star { flex: none; }
+#d-close { flex: none; width: 36px; height: 36px; margin-left: 0; border-radius: 8px; background: #f3f5fa; }
+#d-close:hover { background: #e8edf7; }
+#detail .d-body, #detail .d-data { display: flex; flex-direction: column; gap: 18px; }
+#detail .d-promo { display: flex; align-items: center; gap: 9px; padding: 12px; border-radius: 8px; background: #fff3f2; color: #a62c22; font-size: 12px; }
+#detail .d-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+#detail .d-label { color: var(--sub); font-size: 13px; font-weight: 550; }
+#d-period { min-height: 40px; flex: none; }
+#d-period button { min-width: 42px; font-family: var(--mono); font-size: 12px; }
+#detail .d-tiles, #detail .d-secondary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+#detail .d-tiles { background: #f6f8fc; border-radius: 10px; padding: 17px 19px; }
+#detail .tile { min-width: 0; }
+#detail .tile .label { font-size: 13px; color: var(--sub); }
+#detail .tile .value { font-size: 23px; font-weight: 740; line-height: 1.25; letter-spacing: -.035em; margin-top: 4px; overflow-wrap: anywhere; }
+#detail .d-secondary { padding: 0 4px; }
+#detail .d-secondary .value { font-size: 19px; }
+#detail #d-room { margin-top: -15px; }
+#detail #d-room .room { margin: 0; }
+#detail .d-charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+#detail .chart { min-width: 0; margin: 0; padding: 16px 14px 12px; border: 1px solid var(--line2); border-radius: 10px; background: white; }
+#detail .chart-wide { grid-column: 1 / -1; }
+#detail .chart-title { font-size: 15px; font-weight: 700; margin-bottom: 25px; }
+#detail .chart-sub { font-size: 12px; font-weight: 450; color: var(--sub); margin-left: 4px; }
+#detail .plot-wrap { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 8px; }
+#detail .yaxis { height: 120px; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-end; font-size: 10px; line-height: 1; color: var(--sub); }
+#detail .yaxis span:first-child { transform: translateY(-50%); }
+#detail .yaxis span:last-child { transform: translateY(50%); }
+#detail .plot { position: relative; height: 120px; border-bottom: 1px solid var(--line); background: linear-gradient(var(--line2), var(--line2)) top / 100% 1px no-repeat, linear-gradient(var(--line2), var(--line2)) center / 100% 1px no-repeat; }
+#detail .plot-bars { position: absolute; inset: 0; display: flex; align-items: flex-end; }
+#detail .slot { flex: 1 1 0; min-width: 0; height: 100%; padding: 0 1px; display: flex; align-items: flex-end; justify-content: center; }
+#detail .bar { position: relative; width: 100%; max-width: 24px; background: #abbcff; border-radius: 3px 3px 0 0; }
+#detail .slot:last-child .bar, #detail .slot:hover .bar, #detail .slot:focus-visible .bar { background: var(--blue); }
+#detail .bar-label { position: absolute; left: 50%; bottom: 100%; transform: translateX(-50%); padding-bottom: 4px; font-size: 10px; font-weight: 650; white-space: nowrap; }
+#detail .tip { position: absolute; z-index: 4; left: 50%; transform: translateX(-50%); padding: 5px 8px; border-radius: 6px; color: white; background: var(--navy); font-size: 12px; max-width: min(230px, 80vw); width: max-content; pointer-events: none; }
+#detail .tip b { margin-right: 6px; }
+#detail .xlabels { grid-column: 2; display: flex; margin-top: 7px; font-size: 10px; color: var(--sub); }
+#detail .xlabels span { flex: 1 1 0; min-width: 0; text-align: center; white-space: nowrap; }
+#detail .dailyheading { margin: 4px 0 -6px; }
+#detail .dailyheading h3 { margin: 0; }
+#detail .daily { min-width: 720px; }
+#detail .daily tr > :first-child { text-align: left; min-width: 108px; }
+#detail .daily tbody th { font-weight: 550; }
+#detail .daily .partial { color: var(--sub); }
+#detail .tag { display: inline-block; margin-left: 6px; padding: 2px 5px; font-size: 10px; border-radius: 4px; background: #e8edf8; color: #5c6b8b; }
+#detail .d-note { color: var(--sub); font-size: 12px; line-height: 1.6; word-break: keep-all; }
+@media (max-width: 730px) {
+  #detail { width: 100%; }
+  #detail .d-head { gap: 8px; }
+  #detail .d-head .avatar { width: 34px; height: 34px; }
+  #detail .d-head h2 { font-size: 17px; }
+  #detail .d-links { gap: 2px 7px; font-size: 11px; }
+  #detail .d-promo { flex-wrap: wrap; }
+  #detail .d-tiles { grid-template-columns: 1fr .8fr 1.55fr 1fr; gap: 6px; padding: 14px 10px; }
+  #detail .tile .label { font-size: 11px; }
+  #detail .tile .value { font-size: clamp(16px, 4.4vw, 18px); }
+  #detail .d-secondary { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  #detail .d-secondary .value { font-size: 18px; }
+  #detail .d-charts { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  #detail .chart { padding: 14px 11px 11px; }
+  #detail .plot, #detail .yaxis { height: 105px; }
+  #detail .d-body, #detail .d-data { gap: 15px; }
+  #detail #d-room { margin-top: -12px; }
+  #detail .daily tr > :first-child { max-width: 132px; min-width: 96px; font-size: 12px; }
+  #detail .daily tr.partial > :first-child { white-space: normal; }
+  #detail .tag { margin-left: 0; display: block; width: max-content; }
+}
+@media (max-width: 374px) {
+  #detail .d-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #detail .tile .label { font-size: 12px; }
+}

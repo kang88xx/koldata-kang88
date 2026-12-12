@@ -50,10 +50,10 @@
 
   /* 실적을 보는 기간. 모두 확정일에서 거슬러 올라가는 연속된 날들이다 */
   var PERIODS = [
-    { key: 'day', label: '1D', name: '1 day', days: 1, versus: '전일 대비' },
-    { key: 'week', label: '1W', name: '1 week', days: 7, versus: '이전 7일 대비' },
-    { key: 'month', label: '1M', name: '1 month', days: 30, versus: '이전 30일 대비' },
-    { key: 'quarter', label: '3M', name: '3 months', days: 91, versus: '이전 13주 대비' }
+    { key: 'day', label: '1D', name: '1일', days: 1, versus: '전일 대비' },
+    { key: 'week', label: '1W', name: '1주', days: 7, versus: '이전 7일 대비' },
+    { key: 'month', label: '1M', name: '1개월', days: 30, versus: '이전 30일 대비' },
+    { key: 'quarter', label: '3M', name: '3개월', days: 91, versus: '이전 13주 대비' }
   ];
   var current = PERIODS[0];
   var listeners = [];
@@ -70,7 +70,7 @@
   /* 기간 고르는 버튼 묶음을 box 안에 만든다 */
   function periodControl(box) {
     box.setAttribute('role', 'group');
-    box.setAttribute('aria-label', 'Period');
+    box.setAttribute('aria-label', '집계 기간');
     var buttons = PERIODS.map(function (p) {
       var b = el('button', '', p.label);
       b.type = 'button';
@@ -200,7 +200,7 @@
 
   window.KOL = {
     num: num, compact: compact, longDate: longDate, shortDate: shortDate, stamp: stamp,
-    addDays: addDays, rangeText: rangeText, rangeTextEn: rangeTextEn, period: period, onPeriod: onPeriod,
+    addDays: addDays, rangeText: rangeText, rangeTextEn: rangeTextEn, period: period, onPeriod: onPeriod, setPeriod: setPeriod,
     periodControl: periodControl, total: total, groupTotal: groupTotal, pickGroup: pickGroup,
     peopleLabel: peopleLabel,
     load: load, pick: pick, statusText: statusText, el: el, setDelta: setDelta

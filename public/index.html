@@ -21,124 +21,90 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&display=swap">
 <link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/detail.css">
 </head>
 <body>
-<header class="top">
-<div class="top-in">
-<a class="brand" href="./">Korea KOL Index</a>
-<div class="status" id="status" aria-live="polite">Loading</div>
-</div>
-<canvas class="dots" id="dots" aria-hidden="true"></canvas>
+<header>
+  <div class="wrap mast">
+    <a class="wordmark" href="./" aria-label="Korea KOL Index 첫 화면">Korea KOL Index</a>
+    <div class="meta">
+      <span class="sync"><i data-icon="refresh"></i><span id="stamp" aria-live="polite"></span></span>
+      <span class="vline"></span>
+      <button id="guide" disabled aria-label="표시 안내"><i data-icon="info"></i><span>표시 안내</span></button>
+    </div>
+  </div>
+  <canvas id="dots" aria-hidden="true"></canvas>
 </header>
-<main class="page">
-<div class="toolbar">
-<div class="heading">
-<h1>Posting, reach, and engagement across Korea’s top crypto KOLs on Telegram.</h1>
-<div class="sub" id="counts">&nbsp;</div>
-</div>
-<div class="controls">
-<div class="picks">
-<button type="button" class="toggle" id="hide-unfit" aria-pressed="false" title="Leave out channels marked NOT FOR PROMO" aria-label="Hide channels marked NOT FOR PROMO">Hide unfit</button>
-<div class="seg" id="period"></div>
-</div>
-<label>Search
-<input type="search" id="search" placeholder="Name or channel" autocomplete="off">
-</label>
-<label>Sort by
-<select id="sort">
-<option value="posts">Most posts</option>
-<option value="views">Most total views</option>
-<option value="avg_views">Highest avg. views</option>
-<option value="subscribers">Most subscribers</option>
-<option value="group">Most group messages</option>
-</select>
-</label>
-</div>
-</div>
-<div class="grid" id="kol-grid"></div>
-<nav class="pager" id="pager" aria-label="Pagination" hidden></nav>
-<p class="message" id="message" role="status" hidden></p>
+<main>
+  <section class="wrap intro">
+    <div class="headline"><h1>채널 순위</h1><span class="vline"></span><span class="date"><i data-icon="calendar"></i><span id="when"></span></span></div>
+    <button id="health" disabled aria-label="수집 현황 자세히 보기"><i data-icon="activity"></i><span id="health-text"></span><i data-icon="right"></i></button>
+  </section>
+  <div id="dock">
+    <div class="wrap toolbar" inert>
+      <div class="seg" id="period"></div>
+      <button id="saved" class="control" aria-pressed="false" aria-label="즐겨찾기만 보기"><i data-icon="star"></i><span>즐겨찾기</span><b id="savednum"></b></button>
+      <button id="hide" class="control" aria-pressed="false" aria-label="홍보 부적합 제외"><i data-icon="eyeOff"></i><span>홍보 부적합 제외</span></button>
+      <label class="search"><i data-icon="search"></i><input id="search" type="search" placeholder="채널명 또는 @아이디" aria-label="채널 검색" autocomplete="off"></label>
+      <label class="sort"><i data-icon="sort"></i><select id="sort" aria-label="정렬 기준">
+        <option value="posts">게시 수순</option><option value="views">총 조회수순</option><option value="avg_views">평균 조회수순</option><option value="subscribers">구독자순</option><option value="group">그룹 대화순</option>
+      </select><i data-icon="down"></i></label>
+      <div class="seg views" role="group" aria-label="보기 방식">
+        <button id="cards" aria-pressed="true" aria-label="카드 보기" title="카드 보기"><i data-icon="grid"></i><span>카드</span></button>
+        <button id="table" aria-pressed="false" aria-label="표 보기" title="표 보기"><i data-icon="table"></i><span>표</span></button>
+      </div>
+    </div>
+  </div>
+  <section class="wrap results">
+    <div id="summary" role="status" hidden></div>
+    <p id="load-state" role="status">실적을 불러오는 중입니다.</p>
+    <div id="list"></div>
+    <nav id="pager" aria-label="페이지 이동"></nav>
+  </section>
 </main>
-<footer class="foot">
-<div class="foot-in">
+<footer class="wrap">
+<div>
 <p>© 2026 Korea KOL Index. All rights reserved.</p>
 <p>All data and content on this site are the property of Korea KOL Index. Unauthorized reproduction, redistribution, or automated collection (scraping) is prohibited and may result in legal action.</p>
-<p>Contact: <a href="https://t.me/kang88xx" target="_blank" rel="noopener">Telegram @kang88xx</a></p>
 </div>
+<p class="contact">Contact: <a href="https://t.me/kang88xx" target="_blank" rel="noopener">Telegram @kang88xx</a></p>
 </footer>
-
-<template id="tpl-card">
-<article class="card">
-<div class="card-head">
-<div class="rank" data-f="rank"></div>
-<img class="photo" data-f="photo" alt="" width="32" height="32" loading="lazy">
-<div class="photo photo-none" data-f="initial" aria-hidden="true"></div>
-<button type="button" class="name" data-f="name"></button>
-<a class="x" data-f="x" target="_blank" rel="noopener">
-<span class="x-box x-on"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"></path></svg></span>
-</a>
-<span class="x" data-f="nox" role="img" aria-label="X(트위터) 계정 미확인">
-<span class="x-box x-off"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"></path></svg></span>
-</span>
-</div>
-<div class="metrics">
-<div class="metric"><div class="label">구독자</div><div class="value" data-f="subs"></div></div>
-<div class="metric"><div class="label">게시 수</div><div class="value" data-f="posts"></div><div class="delta" data-f="postsDelta"></div></div>
-<div class="metric"><div class="label">총 조회수</div><div class="value" data-f="views"></div><div class="delta" data-f="viewsDelta"></div></div>
-<div class="metric"><div class="label">평균 조회수</div><div class="value" data-f="avg"></div><div class="delta" data-f="avgDelta"></div></div>
-</div>
-<div class="group">
-<div class="group-row" data-f="groupRow">
-<div class="group-room">
-<img class="group-photo" data-f="groupPhoto" alt="" width="20" height="20" loading="lazy">
-<span class="group-photo group-photo-none" data-f="groupInitial" aria-hidden="true"></span>
-<svg class="group-lock" data-f="groupLock" role="img" aria-label="비공개 그룹방" width="12" height="12" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="11" rx="2" fill="currentColor"></rect><path d="M8 11V7.5a4 4 0 0 1 8 0V11" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"></path></svg>
-<a class="group-name" data-f="groupLink" target="_blank" rel="noopener"></a>
-<b class="group-name" data-f="groupTitle"></b>
-<span data-f="groupNone">No group</span>
-</div>
-<div class="group-stats">대화 수 <b data-f="groupMsgs">—</b> · <span data-f="peopleLabel">참여 인원</span> <b data-f="groupPeople">—</b><span data-f="groupDays"></span></div>
-</div>
-</div>
-</article>
-</template>
-
+<dialog id="modal" aria-labelledby="panel-title"><div id="contents"></div></dialog>
 <dialog class="detail" id="detail" aria-labelledby="d-name">
-<div class="d-head">
-<img class="photo photo-lg" id="d-photo" alt="" width="48" height="48">
-<div class="heading">
+<div class="modhead d-head">
+<img class="avatar" id="d-photo" alt="" width="42" height="42">
+<div class="identity">
 <h2 id="d-name"></h2>
-<div class="sub" id="d-links"></div>
+<div class="d-links" id="d-links"></div>
 </div>
-<button type="button" class="d-close" id="d-close" aria-label="닫기" autofocus>
-<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 5l14 14"></path><path d="M19 5L5 19"></path></svg>
+<div id="d-star"></div>
+<button type="button" id="d-close" aria-label="닫기" autofocus>
+<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round"><path d="M6 6l12 12M6 18L18 6"></path></svg>
 </button>
 </div>
-<div class="d-body">
-<p class="card-error" id="d-error" hidden></p>
-<p class="message" id="d-empty" hidden>아직 수집된 실적이 없습니다.</p>
+<div class="modbody d-body">
+<div id="d-promo" class="d-promo" hidden><span class="promo">NOT FOR PROMO</span><span>프로젝트 홍보에 적합하지 않은 채널</span></div>
+<p class="warning" id="d-error" hidden></p>
+<p class="notice" id="d-empty" hidden>아직 수집된 실적이 없습니다.</p>
 <div class="d-data" id="d-data">
-<div class="d-bar">
-<div class="d-label" id="d-day"></div>
-<div class="seg" id="d-period"></div>
-</div>
-<div class="tiles" id="d-tiles"></div>
-<div class="charts">
+<div class="d-bar"><div class="d-label" id="d-day"></div><div class="seg" id="d-period"></div></div>
+<div class="d-tiles" id="d-tiles"></div>
+<div id="d-room"></div>
+<div class="d-secondary" id="d-secondary"></div>
+<div class="d-charts">
 <figure class="chart" id="c-posts"></figure>
 <figure class="chart" id="c-avg"></figure>
 <figure class="chart chart-wide" id="c-group" hidden></figure>
 <figure class="chart chart-wide" id="c-hours"></figure>
 </div>
-<div class="table-wrap">
-<table class="daily">
-<caption id="d-caption">일별 실적</caption>
-<thead>
-<tr><th scope="col" id="d-col">날짜</th><th scope="col">게시 수</th><th scope="col">전달 글</th><th scope="col">총 조회수</th><th scope="col">평균 조회수</th><th scope="col">반응</th><th scope="col" class="g-col">그룹방 대화</th><th scope="col" class="g-col" id="d-people">참여 인원</th></tr>
-</thead>
+<div class="dailyheading"><h3 id="d-caption">일별 실적</h3><span>날짜 고정 · 좌우로 넘겨 보기</span></div>
+<div class="daily-wrap" tabindex="0" aria-label="기간별 실적 표, 좌우 스크롤 가능">
+<table class="daily" aria-labelledby="d-caption">
+<thead><tr><th scope="col" id="d-col">날짜</th><th scope="col">게시 수</th><th scope="col">전달 글</th><th scope="col">총 조회수</th><th scope="col">평균 조회수</th><th scope="col">반응</th><th scope="col" class="g-col">그룹방 대화</th><th scope="col" class="g-col" id="d-people">참여 인원</th></tr></thead>
 <tbody id="d-rows"></tbody>
 </table>
 </div>
-<p class="note">날짜와 시간은 한국 시간 기준입니다. 전달 글은 다른 채널의 글을 전달한 게시글 수, 반응은 글에 달린 이모지 반응 수의 합입니다. 그룹방 대화는 사람이 쓴 메시지 수, 참여 인원은 그날 한 번이라도 글을 쓴 사람 수(여러 날은 하루 평균)입니다. 그래프에는 집계가 끝난 날만 들어가고, 일은 최근 14일, 주와 월은 그 기간의 하루하루, 3개월은 주 단위로 보여 줍니다. 시간대별 게시 수는 기간과 상관없이 최근 14일 합계입니다.</p>
+<p class="d-note">날짜와 시간은 한국 시간 기준입니다. 전달 글은 다른 채널의 글을 전달한 게시글 수, 반응은 글에 달린 이모지 반응 수의 합입니다. 그룹방 대화는 사람이 쓴 메시지 수, 참여 인원은 그날 한 번이라도 글을 쓴 사람 수이며 여러 날은 하루 평균입니다. 그래프에는 집계가 끝난 날만 들어가며, 일은 최근 14일, 주와 월은 하루 단위, 3개월은 주 단위로 보여 줍니다. 시간대별 게시 수는 기간과 상관없이 최근 14일 합계입니다.</p>
 </div>
 </div>
 </dialog>
