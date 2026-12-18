@@ -18,7 +18,7 @@ Bounty_ATM,2026-12-14,40,14
 Bounty_ATM,2026-12-15,31,12
 Bounty_ATM,2026-12-16,34,14
 Bounty_ATM,2026-12-17,33,10
-Bounty_ATM,2026-12-18,11,7
+Bounty_ATM,2026-12-18,22,9
 No_Gongju,2026-12-01,2,2
 No_Gongju,2026-12-02,10,4
 No_Gongju,2026-12-03,22,5
@@ -36,7 +36,7 @@ No_Gongju,2026-12-14,19,2
 No_Gongju,2026-12-15,4,2
 No_Gongju,2026-12-16,2,2
 No_Gongju,2026-12-17,2,2
-No_Gongju,2026-12-18,4,2
+No_Gongju,2026-12-18,5,3
 PASACREW,2026-11-30,228,36
 PASACREW,2026-12-01,217,15
 PASACREW,2026-12-02,189,13
@@ -54,7 +54,7 @@ PASACREW,2026-12-14,42,14
 PASACREW,2026-12-15,324,42
 PASACREW,2026-12-16,338,51
 PASACREW,2026-12-17,91,14
-PASACREW,2026-12-18,37,15
+PASACREW,2026-12-18,55,23
 Roh0517,2026-11-26,110,22
 Roh0517,2026-11-27,36,12
 Roh0517,2026-11-28,6,2
@@ -87,7 +87,7 @@ VVOON12,2026-12-14,10,5
 VVOON12,2026-12-15,51,14
 VVOON12,2026-12-16,60,11
 VVOON12,2026-12-17,55,5
-VVOON12,2026-12-18,30,7
+VVOON12,2026-12-18,169,17
 WeCryptoTogether,2026-11-26,479,117
 WeCryptoTogether,2026-11-27,916,96
 WeCryptoTogether,2026-11-28,112,48
@@ -110,7 +110,8 @@ WeCryptoTogether,2026-12-14,608,111
 WeCryptoTogether,2026-12-15,329,59
 WeCryptoTogether,2026-12-16,227,76
 WeCryptoTogether,2026-12-17,227,83
-WeCryptoTogether,2026-12-18,60,19
+WeCryptoTogether,2026-12-18,241,68
+WeCryptoTogether,2026-12-19,1,1
 ai_masters_community,2026-11-26,113,31
 ai_masters_community,2026-11-27,10,8
 ai_masters_community,2026-11-28,35,10
@@ -133,7 +134,7 @@ ai_masters_community,2026-12-14,140,57
 ai_masters_community,2026-12-15,187,49
 ai_masters_community,2026-12-16,392,92
 ai_masters_community,2026-12-17,31,13
-ai_masters_community,2026-12-18,10,9
+ai_masters_community,2026-12-18,56,29
 airdr0p_lab,2026-11-26,39,23
 airdr0p_lab,2026-11-27,21,11
 airdr0p_lab,2026-11-28,14,13
@@ -156,7 +157,7 @@ airdr0p_lab,2026-12-14,26,16
 airdr0p_lab,2026-12-15,29,20
 airdr0p_lab,2026-12-16,38,27
 airdr0p_lab,2026-12-17,12,8
-airdr0p_lab,2026-12-18,11,6
+airdr0p_lab,2026-12-18,43,20
 airdrop_kor,2026-11-26,12,8
 airdrop_kor,2026-11-27,3,3
 airdrop_kor,2026-11-28,14,4
@@ -196,7 +197,8 @@ airdropcosm,2026-12-14,559,23
 airdropcosm,2026-12-15,307,17
 airdropcosm,2026-12-16,556,33
 airdropcosm,2026-12-17,416,28
-airdropcosm,2026-12-18,27,10
+airdropcosm,2026-12-18,212,17
+airdropcosm,2026-12-19,2,1
 apac,2026-11-26,2,2
 apac,2026-12-02,1,1
 apac,2026-12-03,11,5
@@ -207,12 +209,14 @@ apac,2026-12-08,6,2
 apac,2026-12-09,6,4
 apac,2026-12-16,3,3
 apac,2026-12-17,1,1
+apac,2026-12-18,1,1
 araseo_ilhyun,2026-12-02,1,1
 araseo_ilhyun,2026-12-03,40,7
 araseo_ilhyun,2026-12-04,13,11
 araseo_ilhyun,2026-12-05,3,3
 araseo_ilhyun,2026-12-06,3,2
 araseo_ilhyun,2026-12-11,3,2
+araseo_ilhyun,2026-12-18,1,1
 baekobaeko,2026-11-27,12,6
 baekobaeko,2026-11-30,8,6
 baekobaeko,2026-12-01,1,1
@@ -226,6 +230,7 @@ baekobaeko,2026-12-11,4,3
 baekobaeko,2026-12-12,1,1
 baekobaeko,2026-12-15,2,2
 baekobaeko,2026-12-17,2,2
+baekobaeko,2026-12-18,1,1
 bananamilkrich,2026-11-29,550,29
 bananamilkrich,2026-11-30,382,23
 bananamilkrich,2026-12-01,243,14
@@ -245,7 +250,8 @@ bananamilkrich,2026-12-14,928,29
 bananamilkrich,2026-12-15,2284,51
 bananamilkrich,2026-12-16,550,38
 bananamilkrich,2026-12-17,721,28
-bananamilkrich,2026-12-18,17,9
+bananamilkrich,2026-12-18,229,20
+bananamilkrich,2026-12-19,6,2
 basketballcrypto,2026-11-26,1,1
 basketballcrypto,2026-11-28,2,2
 basketballcrypto,2026-11-30,1,1
@@ -265,7 +271,7 @@ basketballcrypto,2026-12-14,7,5
 basketballcrypto,2026-12-15,24,9
 basketballcrypto,2026-12-16,13,6
 basketballcrypto,2026-12-17,4,4
-basketballcrypto,2026-12-18,2,2
+basketballcrypto,2026-12-18,4,4
 bb500bking,2026-11-26,2663,108
 bb500bking,2026-11-27,1427,122
 bb500bking,2026-11-28,1049,85
@@ -288,7 +294,8 @@ bb500bking,2026-12-14,2054,88
 bb500bking,2026-12-15,1562,84
 bb500bking,2026-12-16,2340,111
 bb500bking,2026-12-17,1006,81
-bb500bking,2026-12-18,1378,79
+bb500bking,2026-12-18,2447,106
+bb500bking,2026-12-19,43,8
 bchosn,2026-11-26,855,96
 bchosn,2026-11-27,568,85
 bchosn,2026-11-28,533,64
@@ -311,7 +318,8 @@ bchosn,2026-12-14,1151,96
 bchosn,2026-12-15,1134,73
 bchosn,2026-12-16,1266,75
 bchosn,2026-12-17,2021,90
-bchosn,2026-12-18,119,34
+bchosn,2026-12-18,279,58
+bchosn,2026-12-19,2,1
 bethek1ngoo,2026-11-26,3638,24
 bethek1ngoo,2026-11-27,2235,20
 bethek1ngoo,2026-11-28,2076,19
@@ -334,7 +342,8 @@ bethek1ngoo,2026-12-14,2120,19
 bethek1ngoo,2026-12-15,4835,21
 bethek1ngoo,2026-12-16,1625,22
 bethek1ngoo,2026-12-17,2178,21
-bethek1ngoo,2026-12-18,170,13
+bethek1ngoo,2026-12-18,1672,20
+bethek1ngoo,2026-12-19,40,7
 bitethebulletkr,2026-11-29,10,6
 bitethebulletkr,2026-11-30,151,23
 bitethebulletkr,2026-12-01,279,28
@@ -354,7 +363,7 @@ bitethebulletkr,2026-12-14,146,22
 bitethebulletkr,2026-12-15,253,22
 bitethebulletkr,2026-12-16,116,25
 bitethebulletkr,2026-12-17,101,19
-bitethebulletkr,2026-12-18,81,15
+bitethebulletkr,2026-12-18,104,20
 bmtube,2026-11-26,7,4
 bmtube,2026-11-27,27,13
 bmtube,2026-11-28,3,3
@@ -376,7 +385,7 @@ bmtube,2026-12-13,3,2
 bmtube,2026-12-14,8,6
 bmtube,2026-12-16,5,4
 bmtube,2026-12-17,9,7
-bmtube,2026-12-18,2,2
+bmtube,2026-12-18,5,3
 bongbong_crypto,2026-11-26,8,5
 bongbong_crypto,2026-11-27,5,4
 bongbong_crypto,2026-11-28,90,10
@@ -415,7 +424,7 @@ bqtelegram,2026-12-14,6,4
 bqtelegram,2026-12-15,4,4
 bqtelegram,2026-12-16,30,10
 bqtelegram,2026-12-17,8,6
-bqtelegram,2026-12-18,4,2
+bqtelegram,2026-12-18,20,10
 bsc_farmer_kr,2026-11-30,285,24
 bsc_farmer_kr,2026-12-01,352,29
 bsc_farmer_kr,2026-12-02,179,27
@@ -434,7 +443,7 @@ bsc_farmer_kr,2026-12-14,195,29
 bsc_farmer_kr,2026-12-15,346,36
 bsc_farmer_kr,2026-12-16,131,26
 bsc_farmer_kr,2026-12-17,162,31
-bsc_farmer_kr,2026-12-18,77,21
+bsc_farmer_kr,2026-12-18,185,29
 buylow_official,2026-12-01,2,1
 buylow_official,2026-12-02,2,1
 buylow_official,2026-12-03,7,5
@@ -487,7 +496,7 @@ c4lvinlocked,2026-12-14,132,22
 c4lvinlocked,2026-12-15,98,16
 c4lvinlocked,2026-12-16,37,10
 c4lvinlocked,2026-12-17,171,17
-c4lvinlocked,2026-12-18,4,3
+c4lvinlocked,2026-12-18,27,6
 cadudududu,2026-11-29,2,1
 cadudududu,2026-11-30,11,10
 cadudududu,2026-12-01,312,22
@@ -525,6 +534,8 @@ catallactic,2026-12-14,25,8
 catallactic,2026-12-15,14,7
 catallactic,2026-12-16,4,4
 catallactic,2026-12-17,3,2
+catallactic,2026-12-18,3,3
+catallactic,2026-12-19,2,2
 catpital,2026-11-26,12,5
 catpital,2026-11-27,9,4
 catpital,2026-11-28,10,3
@@ -547,7 +558,7 @@ catpital,2026-12-14,1,1
 catpital,2026-12-15,87,10
 catpital,2026-12-16,64,8
 catpital,2026-12-17,59,11
-catpital,2026-12-18,14,5
+catpital,2026-12-18,30,7
 cctgavong,2026-12-01,36,25
 cctgavong,2026-12-02,23,5
 cctgavong,2026-12-03,55,28
@@ -564,7 +575,7 @@ cctgavong,2026-12-14,6,5
 cctgavong,2026-12-15,3,3
 cctgavong,2026-12-16,16,10
 cctgavong,2026-12-17,22,12
-cctgavong,2026-12-18,1,1
+cctgavong,2026-12-18,2,2
 centurywhale,2026-11-29,3,3
 centurywhale,2026-12-02,3,3
 centurywhale,2026-12-03,5,5
@@ -617,7 +628,8 @@ chosuncrypto1,2026-12-14,336,43
 chosuncrypto1,2026-12-15,990,54
 chosuncrypto1,2026-12-16,1008,59
 chosuncrypto1,2026-12-17,466,42
-chosuncrypto1,2026-12-18,285,31
+chosuncrypto1,2026-12-18,500,40
+chosuncrypto1,2026-12-19,14,6
 chrisdoublepersona,2026-11-27,3,2
 chrisdoublepersona,2026-11-29,1,1
 chrisdoublepersona,2026-12-02,4,3
@@ -648,7 +660,8 @@ chukapikachu,2026-12-14,904,252
 chukapikachu,2026-12-15,1006,248
 chukapikachu,2026-12-16,622,114
 chukapikachu,2026-12-17,1024,169
-chukapikachu,2026-12-18,284,82
+chukapikachu,2026-12-18,1041,167
+chukapikachu,2026-12-19,13,8
 cobacknamannounce,2026-11-26,25,14
 cobacknamannounce,2026-11-27,47,26
 cobacknamannounce,2026-11-28,21,12
@@ -671,7 +684,7 @@ cobacknamannounce,2026-12-14,34,15
 cobacknamannounce,2026-12-15,26,17
 cobacknamannounce,2026-12-16,34,13
 cobacknamannounce,2026-12-17,5,4
-cobacknamannounce,2026-12-18,3,2
+cobacknamannounce,2026-12-18,10,4
 coinbaro_sixdong,2026-11-26,29,4
 coinbaro_sixdong,2026-11-27,19,3
 coinbaro_sixdong,2026-11-28,170,5
@@ -693,7 +706,7 @@ coinbaro_sixdong,2026-12-14,10,1
 coinbaro_sixdong,2026-12-15,40,7
 coinbaro_sixdong,2026-12-16,16,4
 coinbaro_sixdong,2026-12-17,3,1
-coinbaro_sixdong,2026-12-18,27,3
+coinbaro_sixdong,2026-12-18,35,3
 coinboys,2026-11-26,60,30
 coinboys,2026-11-27,32,21
 coinboys,2026-11-28,67,22
@@ -716,7 +729,7 @@ coinboys,2026-12-14,275,132
 coinboys,2026-12-15,27,12
 coinboys,2026-12-16,127,50
 coinboys,2026-12-17,81,29
-coinboys,2026-12-18,239,175
+coinboys,2026-12-18,287,184
 coinhanna_honeybag,2026-11-30,47,5
 coinhanna_honeybag,2026-12-01,128,5
 coinhanna_honeybag,2026-12-02,55,9
@@ -735,7 +748,8 @@ coinhanna_honeybag,2026-12-14,162,4
 coinhanna_honeybag,2026-12-15,19,4
 coinhanna_honeybag,2026-12-16,81,6
 coinhanna_honeybag,2026-12-17,148,10
-coinhanna_honeybag,2026-12-18,21,4
+coinhanna_honeybag,2026-12-18,206,8
+coinhanna_honeybag,2026-12-19,5,1
 coinkookbob,2026-12-02,53,4
 coinkookbob,2026-12-03,1,1
 coinkookbob,2026-12-04,5,2
@@ -766,7 +780,7 @@ coinsaywhat,2026-12-14,24,10
 coinsaywhat,2026-12-15,33,8
 coinsaywhat,2026-12-16,130,18
 coinsaywhat,2026-12-17,79,21
-coinsaywhat,2026-12-18,33,9
+coinsaywhat,2026-12-18,54,15
 coinwiki_mmww,2026-12-04,1108,27
 coinwiki_mmww,2026-12-05,386,22
 coinwiki_mmww,2026-12-06,1467,21
@@ -781,7 +795,7 @@ coinwiki_mmww,2026-12-14,671,31
 coinwiki_mmww,2026-12-15,785,27
 coinwiki_mmww,2026-12-16,584,21
 coinwiki_mmww,2026-12-17,327,20
-coinwiki_mmww,2026-12-18,463,20
+coinwiki_mmww,2026-12-18,645,26
 crocy_note,2026-12-04,2,2
 crocy_note,2026-12-16,2,2
 crypt0_sea,2026-11-29,179,23
@@ -803,7 +817,8 @@ crypt0_sea,2026-12-14,1336,41
 crypt0_sea,2026-12-15,490,38
 crypt0_sea,2026-12-16,528,38
 crypt0_sea,2026-12-17,550,40
-crypt0_sea,2026-12-18,86,18
+crypt0_sea,2026-12-18,540,36
+crypt0_sea,2026-12-19,1,1
 cryptocurrencymage,2026-11-29,23,7
 cryptocurrencymage,2026-11-30,89,9
 cryptocurrencymage,2026-12-01,14,4
@@ -823,7 +838,8 @@ cryptocurrencymage,2026-12-14,1007,24
 cryptocurrencymage,2026-12-15,2221,25
 cryptocurrencymage,2026-12-16,713,23
 cryptocurrencymage,2026-12-17,681,18
-cryptocurrencymage,2026-12-18,40,4
+cryptocurrencymage,2026-12-18,884,25
+cryptocurrencymage,2026-12-19,1,1
 cryptoforu12,2026-11-27,38,4
 cryptoforu12,2026-11-28,4,3
 cryptoforu12,2026-12-04,10,3
@@ -834,7 +850,7 @@ cryptoforu12,2026-12-09,17,4
 cryptoforu12,2026-12-10,7,1
 cryptoforu12,2026-12-16,3,2
 cryptoforu12,2026-12-17,1,1
-cryptoforu12,2026-12-18,3,2
+cryptoforu12,2026-12-18,7,3
 cryptomacase,2026-11-29,10,1
 cryptomacase,2026-11-30,3,1
 cryptomacase,2026-12-01,9,2
@@ -850,7 +866,7 @@ cryptomacase,2026-12-13,12,3
 cryptomacase,2026-12-14,9,1
 cryptomacase,2026-12-15,4,1
 cryptomacase,2026-12-17,9,3
-cryptomacase,2026-12-18,2,1
+cryptomacase,2026-12-18,9,2
 cryptopandann,2026-11-26,118,7
 cryptopandann,2026-11-27,78,6
 cryptopandann,2026-11-28,30,6
@@ -873,7 +889,7 @@ cryptopandann,2026-12-14,108,6
 cryptopandann,2026-12-15,97,6
 cryptopandann,2026-12-16,177,9
 cryptopandann,2026-12-17,94,7
-cryptopandann,2026-12-18,59,5
+cryptopandann,2026-12-18,115,6
 cryptopangpang,2026-11-26,1555,49
 cryptopangpang,2026-11-27,1264,45
 cryptopangpang,2026-11-28,690,46
@@ -896,7 +912,8 @@ cryptopangpang,2026-12-14,776,41
 cryptopangpang,2026-12-15,931,39
 cryptopangpang,2026-12-16,675,40
 cryptopangpang,2026-12-17,1162,36
-cryptopangpang,2026-12-18,222,19
+cryptopangpang,2026-12-18,507,27
+cryptopangpang,2026-12-19,2,1
 cryptosch00l,2026-11-29,39,14
 cryptosch00l,2026-11-30,20,6
 cryptosch00l,2026-12-01,26,5
@@ -916,7 +933,8 @@ cryptosch00l,2026-12-14,28,12
 cryptosch00l,2026-12-15,32,6
 cryptosch00l,2026-12-16,19,3
 cryptosch00l,2026-12-17,23,8
-cryptosch00l,2026-12-18,12,3
+cryptosch00l,2026-12-18,30,5
+cryptosch00l,2026-12-19,3,2
 cryptospaniel,2026-11-26,249,17
 cryptospaniel,2026-11-27,9,5
 cryptospaniel,2026-11-28,20,6
@@ -939,7 +957,8 @@ cryptospaniel,2026-12-14,57,12
 cryptospaniel,2026-12-15,44,13
 cryptospaniel,2026-12-16,338,11
 cryptospaniel,2026-12-17,216,16
-cryptospaniel,2026-12-18,9,4
+cryptospaniel,2026-12-18,32,12
+cryptospaniel,2026-12-19,3,1
 cybertruck666,2026-11-28,54,12
 cybertruck666,2026-11-29,58,16
 cybertruck666,2026-11-30,80,19
@@ -960,7 +979,7 @@ cybertruck666,2026-12-14,87,10
 cybertruck666,2026-12-15,87,20
 cybertruck666,2026-12-16,136,17
 cybertruck666,2026-12-17,134,19
-cybertruck666,2026-12-18,34,11
+cybertruck666,2026-12-18,103,17
 deganlululala,2026-11-29,8,5
 deganlululala,2026-11-30,3,3
 deganlululala,2026-12-01,111,19
@@ -978,7 +997,7 @@ deganlululala,2026-12-12,27,2
 deganlululala,2026-12-14,2,1
 deganlululala,2026-12-16,2,1
 deganlululala,2026-12-17,8,4
-deganlululala,2026-12-18,5,3
+deganlululala,2026-12-18,15,5
 diatrain,2026-11-29,28,10
 diatrain,2026-11-30,2,2
 diatrain,2026-12-01,4,3
@@ -1019,7 +1038,8 @@ dogeland01,2026-12-14,963,22
 dogeland01,2026-12-15,335,20
 dogeland01,2026-12-16,431,18
 dogeland01,2026-12-17,726,23
-dogeland01,2026-12-18,200,19
+dogeland01,2026-12-18,453,23
+dogeland01,2026-12-19,5,2
 dokdodao,2026-11-26,13,7
 dokdodao,2026-11-27,8,4
 dokdodao,2026-11-28,11,4
@@ -1035,7 +1055,7 @@ dokdodao,2026-12-13,1,1
 dokdodao,2026-12-14,4,3
 dokdodao,2026-12-16,16,4
 dokdodao,2026-12-17,15,7
-dokdodao,2026-12-18,1,1
+dokdodao,2026-12-18,2,2
 dolbikong,2026-12-07,2,2
 dolbikong,2026-12-09,2,2
 dolbikong,2026-12-11,7,4
@@ -1062,7 +1082,8 @@ dolgommagic,2026-12-14,35,13
 dolgommagic,2026-12-15,12,5
 dolgommagic,2026-12-16,6,3
 dolgommagic,2026-12-17,13,7
-dolgommagic,2026-12-18,3,2
+dolgommagic,2026-12-18,26,11
+dolgommagic,2026-12-19,1,1
 dontak00,2026-11-30,12,6
 dontak00,2026-12-01,29,6
 dontak00,2026-12-02,48,32
@@ -1080,7 +1101,8 @@ dontak00,2026-12-14,51,31
 dontak00,2026-12-15,66,23
 dontak00,2026-12-16,21,9
 dontak00,2026-12-17,12,6
-dontak00,2026-12-18,3,3
+dontak00,2026-12-18,8,4
+dontak00,2026-12-19,2,1
 doosin_nft,2026-11-26,25,4
 doosin_nft,2026-11-27,63,5
 doosin_nft,2026-11-28,2,2
@@ -1122,7 +1144,7 @@ dopamineonchain,2026-12-14,1,1
 dopamineonchain,2026-12-15,15,4
 dopamineonchain,2026-12-16,5,4
 dopamineonchain,2026-12-17,19,9
-dopamineonchain,2026-12-18,1,1
+dopamineonchain,2026-12-18,36,6
 doratman18,2026-11-26,104,28
 doratman18,2026-11-27,97,27
 doratman18,2026-11-28,62,21
@@ -1145,7 +1167,8 @@ doratman18,2026-12-14,27,9
 doratman18,2026-12-15,12,6
 doratman18,2026-12-16,17,8
 doratman18,2026-12-17,150,24
-doratman18,2026-12-18,77,23
+doratman18,2026-12-18,168,41
+doratman18,2026-12-19,6,4
 dynastylabs,2026-11-27,1,1
 dynastylabs,2026-11-28,2,2
 dynastylabs,2026-12-02,16,4
@@ -1173,7 +1196,8 @@ easychartgo,2026-12-14,88,29
 easychartgo,2026-12-15,73,29
 easychartgo,2026-12-16,68,21
 easychartgo,2026-12-17,65,16
-easychartgo,2026-12-18,9,7
+easychartgo,2026-12-18,42,17
+easychartgo,2026-12-19,1,1
 emperorcoin,2026-11-26,501,57
 emperorcoin,2026-11-27,521,57
 emperorcoin,2026-11-28,574,53
@@ -1196,7 +1220,8 @@ emperorcoin,2026-12-14,303,45
 emperorcoin,2026-12-15,1426,63
 emperorcoin,2026-12-16,1038,66
 emperorcoin,2026-12-17,417,58
-emperorcoin,2026-12-18,161,34
+emperorcoin,2026-12-18,481,53
+emperorcoin,2026-12-19,3,2
 enjoymyhobby,2026-11-26,95,29
 enjoymyhobby,2026-11-27,121,42
 enjoymyhobby,2026-11-28,73,30
@@ -1219,7 +1244,7 @@ enjoymyhobby,2026-12-14,78,25
 enjoymyhobby,2026-12-15,106,43
 enjoymyhobby,2026-12-16,75,39
 enjoymyhobby,2026-12-17,74,34
-enjoymyhobby,2026-12-18,44,22
+enjoymyhobby,2026-12-18,83,33
 ewlreads,2026-11-30,9,4
 ewlreads,2026-12-01,15,6
 ewlreads,2026-12-03,12,5
@@ -1231,6 +1256,7 @@ ewlreads,2026-12-11,8,4
 ewlreads,2026-12-12,3,3
 ewlreads,2026-12-13,7,3
 ewlreads,2026-12-17,4,3
+ewlreads,2026-12-19,5,2
 fake3lau,2026-12-03,4,4
 fake3lau,2026-12-06,15,3
 fake3lau,2026-12-12,3,3
@@ -1256,7 +1282,8 @@ fireant_crypto,2026-12-14,127,42
 fireant_crypto,2026-12-15,300,59
 fireant_crypto,2026-12-16,183,43
 fireant_crypto,2026-12-17,293,64
-fireant_crypto,2026-12-18,66,21
+fireant_crypto,2026-12-18,200,29
+fireant_crypto,2026-12-19,4,4
 forevernft,2026-11-26,23,4
 forevernft,2026-11-27,3,2
 forevernft,2026-11-28,13,3
@@ -1279,7 +1306,7 @@ forevernft,2026-12-14,6,4
 forevernft,2026-12-15,4,4
 forevernft,2026-12-16,7,4
 forevernft,2026-12-17,17,9
-forevernft,2026-12-18,4,3
+forevernft,2026-12-18,8,5
 friedsquid26,2026-11-30,48,9
 friedsquid26,2026-12-01,15,7
 friedsquid26,2026-12-02,59,10
@@ -1298,7 +1325,8 @@ friedsquid26,2026-12-14,40,7
 friedsquid26,2026-12-15,16,6
 friedsquid26,2026-12-16,13,6
 friedsquid26,2026-12-17,435,9
-friedsquid26,2026-12-18,6,2
+friedsquid26,2026-12-18,35,8
+friedsquid26,2026-12-19,2,1
 gemhive,2026-12-04,30,7
 gemhive,2026-12-05,137,14
 gemhive,2026-12-06,59,12
@@ -1313,6 +1341,8 @@ gemhive,2026-12-14,34,10
 gemhive,2026-12-15,82,16
 gemhive,2026-12-16,52,9
 gemhive,2026-12-17,8,4
+gemhive,2026-12-18,26,6
+gemhive,2026-12-19,4,3
 gensencoin,2026-11-26,10,9
 gensencoin,2026-11-28,7,7
 gensencoin,2026-12-01,7,7
@@ -1331,7 +1361,7 @@ gensencoin,2026-12-14,3,3
 gensencoin,2026-12-15,2,1
 gensencoin,2026-12-16,17,14
 gensencoin,2026-12-17,6,6
-gensencoin,2026-12-18,1,1
+gensencoin,2026-12-18,2,2
 gmblabs,2026-11-26,110,15
 gmblabs,2026-11-27,60,20
 gmblabs,2026-11-28,19,7
@@ -1354,7 +1384,8 @@ gmblabs,2026-12-14,110,20
 gmblabs,2026-12-15,170,19
 gmblabs,2026-12-16,324,24
 gmblabs,2026-12-17,424,25
-gmblabs,2026-12-18,177,16
+gmblabs,2026-12-18,367,25
+gmblabs,2026-12-19,1,1
 goraetrackerkr,2026-11-30,1,1
 goraetrackerkr,2026-12-01,35,20
 goraetrackerkr,2026-12-02,32,14
@@ -1392,7 +1423,7 @@ havelaw,2026-12-14,14,5
 havelaw,2026-12-15,2,2
 havelaw,2026-12-16,2,2
 havelaw,2026-12-17,8,6
-havelaw,2026-12-18,1,1
+havelaw,2026-12-18,10,8
 heedan22,2026-12-03,1,1
 heedan22,2026-12-07,5,3
 heedan22,2026-12-09,1,1
@@ -1422,7 +1453,7 @@ hippocrypto,2026-12-14,338,16
 hippocrypto,2026-12-15,198,15
 hippocrypto,2026-12-16,350,22
 hippocrypto,2026-12-17,128,17
-hippocrypto,2026-12-18,47,10
+hippocrypto,2026-12-18,388,27
 hoho8581,2026-12-01,39,20
 hoho8581,2026-12-02,34,15
 hoho8581,2026-12-03,31,16
@@ -1440,7 +1471,7 @@ hoho8581,2026-12-14,27,14
 hoho8581,2026-12-15,24,16
 hoho8581,2026-12-16,26,15
 hoho8581,2026-12-17,35,20
-hoho8581,2026-12-18,13,9
+hoho8581,2026-12-18,21,12
 homeworkgogo,2026-12-02,92,11
 homeworkgogo,2026-12-03,27,9
 homeworkgogo,2026-12-04,26,6
@@ -1492,6 +1523,7 @@ honeymouse1003,2026-12-14,198,8
 honeymouse1003,2026-12-15,45,6
 honeymouse1003,2026-12-16,13,5
 honeymouse1003,2026-12-17,45,13
+honeymouse1003,2026-12-18,20,3
 honeyofwhitesocks_2,2026-11-26,157,31
 honeyofwhitesocks_2,2026-11-27,149,31
 honeyofwhitesocks_2,2026-11-28,98,25
@@ -1514,7 +1546,7 @@ honeyofwhitesocks_2,2026-12-14,106,32
 honeyofwhitesocks_2,2026-12-15,334,38
 honeyofwhitesocks_2,2026-12-16,317,26
 honeyofwhitesocks_2,2026-12-17,514,38
-honeyofwhitesocks_2,2026-12-18,501,24
+honeyofwhitesocks_2,2026-12-18,859,43
 inhu0,2026-11-26,7,4
 inhu0,2026-11-29,2,1
 inhu0,2026-12-01,29,9
@@ -1528,6 +1560,7 @@ inhu0,2026-12-10,3,2
 inhu0,2026-12-11,45,11
 inhu0,2026-12-14,3,2
 inhu0,2026-12-17,5,3
+inhu0,2026-12-18,2,1
 initial02han,2026-11-26,50,12
 initial02han,2026-11-27,103,15
 initial02han,2026-11-28,37,9
@@ -1550,7 +1583,8 @@ initial02han,2026-12-14,49,14
 initial02han,2026-12-15,35,12
 initial02han,2026-12-16,99,16
 initial02han,2026-12-17,65,15
-initial02han,2026-12-18,19,8
+initial02han,2026-12-18,36,12
+initial02han,2026-12-19,1,1
 investmenttech,2026-11-28,3,2
 iwanttogohome09,2026-11-29,4,2
 iwanttogohome09,2026-11-30,51,12
@@ -1571,7 +1605,7 @@ iwanttogohome09,2026-12-14,19,12
 iwanttogohome09,2026-12-15,85,20
 iwanttogohome09,2026-12-16,77,22
 iwanttogohome09,2026-12-17,28,12
-iwanttogohome09,2026-12-18,2,2
+iwanttogohome09,2026-12-18,6,5
 jackpot777DAO,2026-11-26,9,2
 jackpot777DAO,2026-11-27,5,4
 jackpot777DAO,2026-11-28,8,4
@@ -1593,6 +1627,7 @@ jackpot777DAO,2026-12-14,47,6
 jackpot777DAO,2026-12-15,4,3
 jackpot777DAO,2026-12-16,11,2
 jackpot777DAO,2026-12-17,10,6
+jackpot777DAO,2026-12-18,2,1
 jammin0720,2026-11-26,10,7
 jammin0720,2026-11-27,1856,40
 jammin0720,2026-11-28,181,20
@@ -1615,7 +1650,7 @@ jammin0720,2026-12-14,218,29
 jammin0720,2026-12-15,48,13
 jammin0720,2026-12-16,148,19
 jammin0720,2026-12-17,1470,33
-jammin0720,2026-12-18,587,18
+jammin0720,2026-12-18,758,34
 jasonyeah_agents,2026-12-04,2,2
 jejecryptodiary,2026-12-01,37,12
 jejecryptodiary,2026-12-02,84,10
@@ -1633,7 +1668,8 @@ jejecryptodiary,2026-12-14,22,8
 jejecryptodiary,2026-12-15,26,5
 jejecryptodiary,2026-12-16,22,10
 jejecryptodiary,2026-12-17,68,12
-jejecryptodiary,2026-12-18,113,7
+jejecryptodiary,2026-12-18,152,13
+jejecryptodiary,2026-12-19,5,2
 jh_6598,2026-11-26,95,20
 jh_6598,2026-11-27,53,17
 jh_6598,2026-11-28,148,17
@@ -1656,7 +1692,7 @@ jh_6598,2026-12-14,60,18
 jh_6598,2026-12-15,58,14
 jh_6598,2026-12-16,26,16
 jh_6598,2026-12-17,68,17
-jh_6598,2026-12-18,53,9
+jh_6598,2026-12-18,283,24
 jjonge1219,2026-12-11,6,4
 juhyukb,2026-11-30,1,1
 juhyukb,2026-12-02,105,21
@@ -1697,7 +1733,7 @@ justdegenguy,2026-12-14,100,13
 justdegenguy,2026-12-15,16,8
 justdegenguy,2026-12-16,36,15
 justdegenguy,2026-12-17,43,13
-justdegenguy,2026-12-18,5,3
+justdegenguy,2026-12-18,23,10
 justicekingsman,2026-11-26,2414,58
 justicekingsman,2026-11-27,1661,51
 justicekingsman,2026-11-28,1070,45
@@ -1720,7 +1756,8 @@ justicekingsman,2026-12-14,947,51
 justicekingsman,2026-12-15,1326,62
 justicekingsman,2026-12-16,2005,48
 justicekingsman,2026-12-17,1577,52
-justicekingsman,2026-12-18,656,24
+justicekingsman,2026-12-18,1428,48
+justicekingsman,2026-12-19,21,5
 kang_tearoom,2026-11-26,3,3
 kang_tearoom,2026-11-27,6,3
 kang_tearoom,2026-11-28,2,2
@@ -1741,7 +1778,7 @@ kang_tearoom,2026-12-13,2,1
 kang_tearoom,2026-12-14,4,2
 kang_tearoom,2026-12-15,2,2
 kang_tearoom,2026-12-16,4,4
-kang_tearoom,2026-12-18,2,2
+kang_tearoom,2026-12-18,5,3
 karmycrypto,2026-12-02,1,1
 karmycrypto,2026-12-04,2,1
 karmycrypto,2026-12-05,4,3
@@ -1765,7 +1802,8 @@ kdp_dao,2026-12-14,152,15
 kdp_dao,2026-12-15,290,20
 kdp_dao,2026-12-16,576,28
 kdp_dao,2026-12-17,449,30
-kdp_dao,2026-12-18,48,12
+kdp_dao,2026-12-18,242,24
+kdp_dao,2026-12-19,1,1
 killberosdao,2026-11-26,19,4
 killberosdao,2026-11-27,6,3
 killberosdao,2026-11-29,1,1
@@ -1787,7 +1825,7 @@ killberosdao,2026-12-14,12,8
 killberosdao,2026-12-15,14,5
 killberosdao,2026-12-16,5,2
 killberosdao,2026-12-17,26,7
-killberosdao,2026-12-18,9,4
+killberosdao,2026-12-18,10,5
 kkeongsmemo,2026-11-26,1,1
 kkeongsmemo,2026-11-30,1,1
 kkeongsmemo,2026-12-02,2,1
@@ -1814,7 +1852,7 @@ kookookoob,2026-12-14,5,5
 kookookoob,2026-12-15,69,15
 kookookoob,2026-12-16,15,6
 kookookoob,2026-12-17,11,8
-kookookoob,2026-12-18,2,2
+kookookoob,2026-12-18,13,8
 kooncrypto,2026-11-30,1220,24
 kooncrypto,2026-12-01,896,26
 kooncrypto,2026-12-02,439,28
@@ -1833,7 +1871,8 @@ kooncrypto,2026-12-14,766,20
 kooncrypto,2026-12-15,857,19
 kooncrypto,2026-12-16,423,22
 kooncrypto,2026-12-17,177,18
-kooncrypto,2026-12-18,125,10
+kooncrypto,2026-12-18,335,25
+kooncrypto,2026-12-19,6,1
 koreaalphadegen,2026-11-26,6,2
 koreaalphadegen,2026-11-27,11,1
 koreaalphadegen,2026-11-28,8,2
@@ -1856,7 +1895,7 @@ koreaalphadegen,2026-12-14,15,3
 koreaalphadegen,2026-12-15,9,2
 koreaalphadegen,2026-12-16,10,1
 koreaalphadegen,2026-12-17,12,1
-koreaalphadegen,2026-12-18,6,1
+koreaalphadegen,2026-12-18,12,2
 leedogin2,2026-11-26,76,37
 leedogin2,2026-11-27,42,25
 leedogin2,2026-11-28,24,11
@@ -1879,7 +1918,7 @@ leedogin2,2026-12-14,56,26
 leedogin2,2026-12-15,41,23
 leedogin2,2026-12-16,45,24
 leedogin2,2026-12-17,134,35
-leedogin2,2026-12-18,14,10
+leedogin2,2026-12-18,25,15
 leeheesangdyor,2026-11-30,993,28
 leeheesangdyor,2026-12-01,843,31
 leeheesangdyor,2026-12-02,749,28
@@ -1898,7 +1937,8 @@ leeheesangdyor,2026-12-14,847,22
 leeheesangdyor,2026-12-15,953,24
 leeheesangdyor,2026-12-16,660,25
 leeheesangdyor,2026-12-17,440,21
-leeheesangdyor,2026-12-18,323,11
+leeheesangdyor,2026-12-18,611,18
+leeheesangdyor,2026-12-19,9,3
 legoleecm777,2026-12-04,1,1
 legoleecm777,2026-12-08,1,1
 legoleecm777,2026-12-09,1,1
@@ -1926,7 +1966,7 @@ lenti_crypto,2026-12-14,265,10
 lenti_crypto,2026-12-15,138,10
 lenti_crypto,2026-12-16,262,13
 lenti_crypto,2026-12-17,88,13
-lenti_crypto,2026-12-18,13,6
+lenti_crypto,2026-12-18,330,11
 leo_autotrading,2026-12-01,106,9
 leo_autotrading,2026-12-02,72,13
 leo_autotrading,2026-12-03,3,3
@@ -1943,6 +1983,7 @@ leo_autotrading,2026-12-14,36,12
 leo_autotrading,2026-12-15,14,8
 leo_autotrading,2026-12-16,41,10
 leo_autotrading,2026-12-17,8,5
+leo_autotrading,2026-12-18,27,7
 lilycoin_s2,2026-11-26,193,21
 lilycoin_s2,2026-11-27,113,25
 lilycoin_s2,2026-11-28,3,3
@@ -1964,7 +2005,8 @@ lilycoin_s2,2026-12-14,156,26
 lilycoin_s2,2026-12-15,7,3
 lilycoin_s2,2026-12-16,29,16
 lilycoin_s2,2026-12-17,11,7
-lilycoin_s2,2026-12-18,2,2
+lilycoin_s2,2026-12-18,57,16
+lilycoin_s2,2026-12-19,2,1
 lmtradingnote,2026-12-02,8,2
 lmtradingnote,2026-12-05,13,6
 lmtradingnote,2026-12-06,2,2
@@ -1992,7 +2034,8 @@ lnsanecoin,2026-12-14,240,24
 lnsanecoin,2026-12-15,749,26
 lnsanecoin,2026-12-16,334,24
 lnsanecoin,2026-12-17,243,26
-lnsanecoin,2026-12-18,278,13
+lnsanecoin,2026-12-18,474,24
+lnsanecoin,2026-12-19,12,4
 logtete,2026-11-26,28,4
 logtete,2026-11-27,5,2
 logtete,2026-11-28,6,2
@@ -2038,7 +2081,7 @@ lovejudylee,2026-12-14,400,57
 lovejudylee,2026-12-15,213,40
 lovejudylee,2026-12-16,150,48
 lovejudylee,2026-12-17,175,33
-lovejudylee,2026-12-18,47,18
+lovejudylee,2026-12-18,78,27
 magonia_b,2026-11-28,411,14
 magonia_b,2026-11-29,75,12
 magonia_b,2026-11-30,84,13
@@ -2059,7 +2102,8 @@ magonia_b,2026-12-14,103,11
 magonia_b,2026-12-15,952,49
 magonia_b,2026-12-16,567,36
 magonia_b,2026-12-17,126,18
-magonia_b,2026-12-18,80,15
+magonia_b,2026-12-18,373,29
+magonia_b,2026-12-19,3,1
 marshallog,2026-11-29,1,1
 marshallog,2026-11-30,3,3
 marshallog,2026-12-03,1,1
@@ -2113,7 +2157,8 @@ minchoisfuture,2026-12-14,565,70
 minchoisfuture,2026-12-15,905,81
 minchoisfuture,2026-12-16,357,54
 minchoisfuture,2026-12-17,607,56
-minchoisfuture,2026-12-18,1354,65
+minchoisfuture,2026-12-18,2289,124
+minchoisfuture,2026-12-19,25,11
 minebuu_cryptoball,2026-11-26,34,9
 minebuu_cryptoball,2026-11-30,6,2
 minebuu_cryptoball,2026-12-01,157,19
@@ -2157,7 +2202,7 @@ money0stack9notice,2026-12-14,295,15
 money0stack9notice,2026-12-15,646,24
 money0stack9notice,2026-12-16,311,19
 money0stack9notice,2026-12-17,502,24
-money0stack9notice,2026-12-18,78,11
+money0stack9notice,2026-12-18,901,32
 moneybottle,2026-11-26,255,42
 moneybottle,2026-11-27,179,35
 moneybottle,2026-11-28,174,25
@@ -2180,13 +2225,15 @@ moneybottle,2026-12-14,396,47
 moneybottle,2026-12-15,280,40
 moneybottle,2026-12-16,162,26
 moneybottle,2026-12-17,97,21
-moneybottle,2026-12-18,7,5
+moneybottle,2026-12-18,133,27
+moneybottle,2026-12-19,1,1
 moneygrid,2026-12-01,1,1
 moneygrid,2026-12-03,7,2
 moneygrid,2026-12-04,20,5
 moneygrid,2026-12-05,26,4
 moneygrid,2026-12-09,2,2
 moneygrid,2026-12-17,10,3
+moneygrid,2026-12-18,3,3
 murphybus,2026-11-29,3,2
 murphybus,2026-11-30,9,5
 murphybus,2026-12-02,27,9
@@ -2215,7 +2262,7 @@ nananaa_kuzco,2026-12-12,2,2
 nananaa_kuzco,2026-12-14,30,11
 nananaa_kuzco,2026-12-15,13,7
 nananaa_kuzco,2026-12-17,16,5
-nananaa_kuzco,2026-12-18,68,34
+nananaa_kuzco,2026-12-18,74,36
 narockisrock1,2026-12-02,5,3
 narockisrock1,2026-12-06,9,3
 narockisrock1,2026-12-07,6,3
@@ -2237,6 +2284,7 @@ nftimagod,2026-12-10,9,5
 nftimagod,2026-12-11,6,4
 nftimagod,2026-12-12,10,5
 nftimagod,2026-12-13,5,3
+nftimagod,2026-12-18,5,4
 nojobnoplan,2026-11-26,22,9
 nojobnoplan,2026-11-27,26,11
 nojobnoplan,2026-11-28,323,11
@@ -2258,7 +2306,7 @@ nojobnoplan,2026-12-13,20,9
 nojobnoplan,2026-12-14,56,21
 nojobnoplan,2026-12-16,15,7
 nojobnoplan,2026-12-17,44,14
-nojobnoplan,2026-12-18,9,9
+nojobnoplan,2026-12-18,36,22
 officialunivercityofcrypto,2026-11-26,214,22
 officialunivercityofcrypto,2026-11-27,46,17
 officialunivercityofcrypto,2026-11-28,70,14
@@ -2281,7 +2329,7 @@ officialunivercityofcrypto,2026-12-14,28,9
 officialunivercityofcrypto,2026-12-15,206,17
 officialunivercityofcrypto,2026-12-16,79,14
 officialunivercityofcrypto,2026-12-17,132,15
-officialunivercityofcrypto,2026-12-18,3,2
+officialunivercityofcrypto,2026-12-18,37,12
 pachepunch,2026-12-03,2,2
 pachepunch,2026-12-04,9,4
 pachepunch,2026-12-05,11,9
@@ -2314,7 +2362,8 @@ pannpunch,2026-12-14,3,2
 pannpunch,2026-12-15,91,14
 pannpunch,2026-12-16,17,6
 pannpunch,2026-12-17,174,19
-pannpunch,2026-12-18,37,6
+pannpunch,2026-12-18,436,21
+pannpunch,2026-12-19,3,1
 pgyinfo,2026-11-26,24,8
 pgyinfo,2026-11-27,31,9
 pgyinfo,2026-11-29,14,8
@@ -2336,7 +2385,7 @@ pgyinfo,2026-12-14,3,1
 pgyinfo,2026-12-15,1,1
 pgyinfo,2026-12-16,17,6
 pgyinfo,2026-12-17,12,8
-pgyinfo,2026-12-18,2,2
+pgyinfo,2026-12-18,1,1
 pixpot,2026-11-29,814,71
 pixpot,2026-11-30,1201,51
 pixpot,2026-12-01,551,41
@@ -2356,7 +2405,8 @@ pixpot,2026-12-14,958,46
 pixpot,2026-12-15,2343,61
 pixpot,2026-12-16,2433,57
 pixpot,2026-12-17,1426,42
-pixpot,2026-12-18,523,32
+pixpot,2026-12-18,1043,51
+pixpot,2026-12-19,5,2
 qtrealm,2026-12-03,11,6
 qtrealm,2026-12-05,57,13
 qtrealm,2026-12-07,4,3
@@ -2368,7 +2418,8 @@ qtrealm,2026-12-12,4,3
 qtrealm,2026-12-14,14,3
 qtrealm,2026-12-15,38,8
 qtrealm,2026-12-17,58,10
-qtrealm,2026-12-18,1,1
+qtrealm,2026-12-18,10,5
+qtrealm,2026-12-19,3,2
 raoni1,2026-11-26,6,1
 raoni1,2026-11-27,1,1
 raoni1,2026-11-30,5,4
@@ -2381,7 +2432,7 @@ raoni1,2026-12-06,5,4
 raoni1,2026-12-08,4,2
 raoni1,2026-12-09,1,1
 raoni1,2026-12-12,26,1
-raoni1,2026-12-18,8,8
+raoni1,2026-12-18,2,1
 realchunbae,2026-11-26,40,8
 realchunbae,2026-11-27,30,6
 realchunbae,2026-11-28,17,4
@@ -2403,6 +2454,7 @@ realchunbae,2026-12-14,12,3
 realchunbae,2026-12-15,6,3
 realchunbae,2026-12-16,30,5
 realchunbae,2026-12-17,13,5
+realchunbae,2026-12-18,10,5
 rolypopa,2026-11-30,136,34
 rolypopa,2026-12-01,290,35
 rolypopa,2026-12-02,357,40
@@ -2420,6 +2472,7 @@ rolypopa,2026-12-14,3,2
 rolypopa,2026-12-15,36,16
 rolypopa,2026-12-16,178,42
 rolypopa,2026-12-17,202,29
+rolypopa,2026-12-18,30,8
 rowna999,2026-11-29,244,23
 rowna999,2026-11-30,344,29
 rowna999,2026-12-01,405,28
@@ -2439,7 +2492,8 @@ rowna999,2026-12-14,237,31
 rowna999,2026-12-15,218,21
 rowna999,2026-12-16,520,38
 rowna999,2026-12-17,407,31
-rowna999,2026-12-18,105,9
+rowna999,2026-12-18,584,35
+rowna999,2026-12-19,159,9
 ryan_research,2026-12-01,1,1
 ryan_research,2026-12-03,2,1
 ryan_research,2026-12-04,1,1
@@ -2464,7 +2518,8 @@ sarangbang_crypto,2026-12-14,420,31
 sarangbang_crypto,2026-12-15,927,51
 sarangbang_crypto,2026-12-16,1760,58
 sarangbang_crypto,2026-12-17,1439,72
-sarangbang_crypto,2026-12-18,22,8
+sarangbang_crypto,2026-12-18,670,34
+sarangbang_crypto,2026-12-19,1,1
 seaotterbtc,2026-11-26,42,11
 seaotterbtc,2026-11-27,29,15
 seaotterbtc,2026-11-28,5,4
@@ -2486,7 +2541,7 @@ seaotterbtc,2026-12-14,2,2
 seaotterbtc,2026-12-15,37,13
 seaotterbtc,2026-12-16,22,11
 seaotterbtc,2026-12-17,10,6
-seaotterbtc,2026-12-18,3,3
+seaotterbtc,2026-12-18,16,9
 stay_news,2026-11-30,2,1
 stay_news,2026-12-02,1,1
 stay_news,2026-12-03,4,3
@@ -2520,6 +2575,7 @@ sweepzone,2026-12-14,32,4
 sweepzone,2026-12-15,89,19
 sweepzone,2026-12-16,12,5
 sweepzone,2026-12-17,2,1
+sweepzone,2026-12-18,6,4
 sy_vibe,2026-12-01,46,9
 sy_vibe,2026-12-02,201,29
 sy_vibe,2026-12-03,176,29
@@ -2537,7 +2593,7 @@ sy_vibe,2026-12-14,72,26
 sy_vibe,2026-12-15,109,38
 sy_vibe,2026-12-16,194,58
 sy_vibe,2026-12-17,13,8
-sy_vibe,2026-12-18,13,7
+sy_vibe,2026-12-18,20,13
 tamtamcrypto,2026-11-29,40,9
 tamtamcrypto,2026-11-30,27,7
 tamtamcrypto,2026-12-01,4,4
@@ -2573,7 +2629,8 @@ theseeker_diary,2026-12-10,397,38
 theseeker_diary,2026-12-11,286,34
 theseeker_diary,2026-12-12,1471,54
 theseeker_diary,2026-12-17,363,33
-theseeker_diary,2026-12-18,30,11
+theseeker_diary,2026-12-18,242,35
+theseeker_diary,2026-12-19,1,1
 tlsrltnf,2026-11-26,355,48
 tlsrltnf,2026-11-27,252,28
 tlsrltnf,2026-11-28,256,27
@@ -2596,7 +2653,8 @@ tlsrltnf,2026-12-14,95,19
 tlsrltnf,2026-12-15,166,22
 tlsrltnf,2026-12-16,234,41
 tlsrltnf,2026-12-17,511,34
-tlsrltnf,2026-12-18,19,8
+tlsrltnf,2026-12-18,270,30
+tlsrltnf,2026-12-19,15,5
 tq7lee18,2026-11-26,2435,81
 tq7lee18,2026-11-27,2010,81
 tq7lee18,2026-11-28,2371,69
@@ -2619,7 +2677,8 @@ tq7lee18,2026-12-14,2494,75
 tq7lee18,2026-12-15,2066,87
 tq7lee18,2026-12-16,1660,70
 tq7lee18,2026-12-17,1514,76
-tq7lee18,2026-12-18,279,34
+tq7lee18,2026-12-18,754,57
+tq7lee18,2026-12-19,3,3
 ugh_hh,2026-11-26,31,14
 ugh_hh,2026-11-27,87,25
 ugh_hh,2026-11-28,52,17
@@ -2642,7 +2701,7 @@ ugh_hh,2026-12-14,34,17
 ugh_hh,2026-12-15,50,18
 ugh_hh,2026-12-16,79,26
 ugh_hh,2026-12-17,162,33
-ugh_hh,2026-12-18,59,13
+ugh_hh,2026-12-18,143,25
 waitstudy,2026-11-26,290,44
 waitstudy,2026-11-27,210,60
 waitstudy,2026-11-28,113,22
@@ -2665,7 +2724,8 @@ waitstudy,2026-12-14,253,64
 waitstudy,2026-12-15,354,67
 waitstudy,2026-12-16,175,50
 waitstudy,2026-12-17,50,16
-waitstudy,2026-12-18,14,3
+waitstudy,2026-12-18,65,16
+waitstudy,2026-12-19,7,4
 web3_laborer,2026-12-08,2,2
 web3_laborer,2026-12-09,9,6
 web3_laborer,2026-12-10,3,3
@@ -2694,7 +2754,7 @@ web3learningwithinger,2026-12-14,86,22
 web3learningwithinger,2026-12-15,167,29
 web3learningwithinger,2026-12-16,53,16
 web3learningwithinger,2026-12-17,66,27
-web3learningwithinger,2026-12-18,307,12
+web3learningwithinger,2026-12-18,338,18
 web3progamer,2026-12-01,21,5
 web3progamer,2026-12-02,14,4
 web3progamer,2026-12-03,9,6
@@ -2713,7 +2773,7 @@ web3subin,2026-12-14,9,3
 web3subin,2026-12-15,4,3
 web3subin,2026-12-16,9,6
 web3subin,2026-12-17,1,1
-web3subin,2026-12-18,2,1
+web3subin,2026-12-18,5,4
 yeouidobi,2026-12-02,4,2
 yeouidobi,2026-12-03,6,1
 yeouidobi,2026-12-04,3,2
@@ -2725,7 +2785,7 @@ yeouidobi,2026-12-11,66,13
 yeouidobi,2026-12-14,12,9
 yeouidobi,2026-12-15,5,3
 yeouidobi,2026-12-16,11,8
-yeouidobi,2026-12-18,2,2
+yeouidobi,2026-12-18,10,6
 yobeullyann,2026-11-26,3,3
 yobeullyann,2026-11-27,3,3
 yobeullyann,2026-11-28,4,4
@@ -2748,7 +2808,7 @@ yobeullyann,2026-12-14,4,3
 yobeullyann,2026-12-15,1,1
 yobeullyann,2026-12-16,3,3
 yobeullyann,2026-12-17,3,3
-yobeullyann,2026-12-18,3,2
+yobeullyann,2026-12-18,5,4
 yunlog_official,2026-11-30,50,24
 yunlog_official,2026-12-01,28,9
 yunlog_official,2026-12-02,32,14
@@ -2767,4 +2827,4 @@ yunlog_official,2026-12-14,31,11
 yunlog_official,2026-12-15,110,71
 yunlog_official,2026-12-16,18,9
 yunlog_official,2026-12-17,38,15
-yunlog_official,2026-12-18,12,9
+yunlog_official,2026-12-18,30,15
